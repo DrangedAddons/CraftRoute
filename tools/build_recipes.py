@@ -111,6 +111,10 @@ for sec in re.finditer(r"<section id='c-\d+' class='recipe-category'.*?</section
         if sub: name += ' (' + text(sub.group(1)) + ')'
         if item: names[item] = name
         paras = re.findall(r"<p>(.*?)</p>", body, flags=re.S)
+        # the recipe's description ("Permanently enchant boots to increase movement speed by 8%"):
+        # kept for recipes without a crafted item, whose text search has nothing else to go on
+        fx = re.search(r"<p class='recipe-effect'>(.*?)</p>", body, flags=re.S)
+        fx = text(fx.group(1)) if fx and not item else None
         stats = ''; reagents = []; pattern = None; pskill = None
         for p in paras:
             if p.startswith('Reagents:'):
@@ -120,8 +124,13 @@ for sec in re.finditer(r"<section id='c-\d+' class='recipe-category'.*?</section
                     n, rn = (int(m.group(1)), m.group(2)) if m else (1, rt)
                     reagents.append((int(a.group(1)), n)); names[int(a.group(1))] = rn.strip()
             elif p.startswith('Learnt from'):
-                m = re.search(r"<a [^>]*>(.*?)</a>\s*\(skill (\d+)\)", p)
+                m = re.search(r"<a [^>]*>(.*?)</a>\s*\(skill\s*(\d+)\)", p)
                 if m: pattern, pskill = text(m.group(1)), int(m.group(2))
+            elif text(p).startswith(('Taught by', 'Bought for', 'Not craftable')):
+                # where to learn it ("Taught by profession trainers (skill 80) Where to learn?",
+                # "Bought for 45 Merchant's Favor · <vendor>") - TrainerSpells gives the sources -
+                # and the site's raid-gate note: none of it is the item's stats
+                pass
             else:
                 stats = (stats + ' · ' if stats else '') + text(p)
         # Learn skill: TrainerSpells first - it's datamined from the Forever client and matches what
@@ -135,7 +144,7 @@ for sec in re.finditer(r"<section id='c-\d+' class='recipe-category'.*?</section
         ls = max(known) if known else None
         src = source.get(spell) or (pattern and 'Pattern') or 'Unknown'
         recipes.append(dict(spell=spell, item=item, q=q, name=name, cat=cat, stats=stats, reagents=reagents, ps=pskill,
-                            learn=ls, y=y, g=g, x=x, src=src, pattern=pattern, makes=ahl_yield.get(spell, title_yield)))
+                            learn=ls, y=y, g=g, x=x, src=src, pattern=pattern, fx=fx, makes=ahl_yield.get(spell, title_yield)))
 
 # Hand fixes for gaps in the sources (verified against the wow-professions guides).
 OVERRIDES = {
@@ -156,7 +165,11 @@ OVERRIDES = {
 }
 for r in recipes:
     r.update(OVERRIDES.get(prof, {}).get(r['name'], {}))
-    if r['item'] and r['name'] and r['item'] not in names: names[r['item']] = r['name']
+    if r['item'] and r['name'] and r['item'] not in names:
+        # the item's own name: "Makes → Tin Bar" when the stats say it (a smelt's recipe name,
+        # "Smelt Tin", isn't the bar's), else the recipe's
+        m = re.search(r'Makes → (?:\d+\s*×\s*)?([^·]+)', r['stats'] or '')
+        names[r['item']] = m.group(1).strip() if m else r['name']
 missing = [r['name'] for r in recipes if r['learn'] is None]
 # No learn skill anywhere: estimate from the yellow point (orange is usually ~40 below).
 for r in recipes:
@@ -169,14 +182,15 @@ with open(out, 'w', encoding='utf8', newline='\n') as f:
     for r in sorted(recipes, key=lambda r: ((r['learn'] if r['learn'] is not None else r['y']), r['name'])):
         reag = ', '.join('{%d, %d}' % rg for rg in r['reagents'])
         learn_v = r['learn'] if r['learn'] is not None else 'nil'
-        f.write('  [%d] = { name = %s, item = %d, q = %d, cat = %s, learn = %s, y = %d, g = %d, x = %d, src = %s,%s%s%s%s reagents = { %s } },\n' % (
+        f.write('  [%d] = { name = %s, item = %d, q = %d, cat = %s, learn = %s, y = %d, g = %d, x = %d, src = %s,%s%s%s%s%s reagents = { %s } },\n' % (
             r['spell'], lua_str(r['name']), r['item'], r['q'], lua_str(r['cat']), learn_v, r['y'], r['g'], r['x'], lua_str(r['src']),
             (' makes = %d,' % r['makes']) if r['makes'] > 1 else '',
             (' pattern = %s,' % lua_str(r['pattern'])) if r['pattern'] else '',
             # ps: the skill reading the pattern needs - learn stays at least this when CraftRoute
             # takes the learn skill from TrainerSpells at login (TrainerSpells.lua)
             (' ps = %d,' % r['ps']) if r.get('ps') else '',
-            (' stats = %s,' % lua_str(r['stats'])) if r['stats'] else '', reag))
+            (' stats = %s,' % lua_str(r['stats'])) if r['stats'] else '',
+            (' fx = %s,' % lua_str(r['fx'])) if r.get('fx') else '', reag))
     f.write('}, {\n')
     for iid in sorted(names):
         f.write('  [%d] = %s,\n' % (iid, lua_str(names[iid])))

@@ -149,8 +149,9 @@ function CR.RecipeMatches(r, q)
   if q == "" then return true end
   local name = r.name:lower()
   if not ALIAS[q] and name:find(q, 1, true) then return true end
-  -- stats plus the category, so "chest" or "cloak" finds the slot
-  local stats = ((r.stats or "") .. "; " .. (r.cat or "")):lower()
+  -- stats plus the category, so "chest" or "cloak" finds the slot, plus the description of a
+  -- recipe with no item to read (an enchant: "...increase movement speed by 8%")
+  local stats = ((r.stats or "") .. "; " .. (r.cat or "") .. "; " .. (r.fx or "")):lower()
   local effects = r.item and EffectText(r.item) or ""
   for _, t in ipairs(Terms(q)) do
     -- an alias reads as its full word everywhere ("sp" is spells, not Spirit or Spitfire)

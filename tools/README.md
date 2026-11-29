@@ -15,6 +15,8 @@ The saved pages in `sources/` are not committed; they're third-party pages. To r
 python build_recipes.py sources/endgametools_leatherworking.html "<AddOns>/TrainerSpells/data/forever" Leatherworking ../Data/LeatherworkingRecipes.lua sources/ahledger_leatherworking.html
 ```
 
+The endgametools pages also carry paragraphs that aren't stats ("Taught by profession trainers (skill N)", "Bought for N Merchant's Favor", "Not craftable yet"); the script skips them, and keeps each enchant-style recipe's description (`fx`, recipes with no crafted item) for the text search. After a rebuild, diff the new files against the old before committing: a change in the site's layout shows up as hundreds of changed lines.
+
 Every profession is built the same way: Leatherworking, Blacksmithing, Tailoring, Alchemy, Enchanting, Engineering, Cooking and First Aid. Use the profession name as shown in-game, e.g. `"First Aid"`; the TrainerSpells file name drops the space. The script fills a few gaps in the sources itself through its `OVERRIDES` table, such as Mithril Headed Trout's item ID.
 
 The routes (`Data/<Profession>Route.lua`) are entered by hand from the wow-professions.com Forever guides, `https://www.wow-professions.com/forever/<prof>-leveling-guide`. As of Oct 2026, Leatherworking, Blacksmithing and Tailoring stop at 225, and most 225-300 sections are the guides' untested Classic routes.

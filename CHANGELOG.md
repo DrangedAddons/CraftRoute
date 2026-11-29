@@ -1,5 +1,11 @@
 # CraftRoute changelog
 
+## 1.28.0
+
+- New recipes: Enchant Boots - Speed, Enchant Gloves - Arcane Power, Enchant Gloves - Holy Power (Enchanting) and Centaur Hoofwarmers (Leatherworking).
+- Recipe search also matches an enchant's description, as the game's search does: "speed" finds Enchant Gloves - Minor Haste ("attack and casting speed") and Enchant Boots - Speed.
+- Recipe data refreshed for every profession from the current endgametools pages and TrainerSpells: patterns and their skill for recipes that had none (the chain and leather armor sets, Water Walking, 60 Battery Pack), stats and item IDs for items that had none (Justice, Glory, Manaflare, Conviction sets), Forever's stat and name changes, Linen Cloth in place of Linen Cloak in the SAF-T recipes, and the vendors' factions. Disorienting Smog Potion is gone from both sources and is dropped.
+
 ## 1.27.2
 
 - All Materials, Alts menu: characters showed twice. The game gave no realm name on some logins, so a character was saved as both "Name-" and "Name-Realm". Each character now shows once, from its newest record; logging in drops its other record, and columns added from the old one move to the new one.
