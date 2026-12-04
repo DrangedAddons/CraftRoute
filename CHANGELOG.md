@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.28.1
+
+- Shopping dock (ShoppingDock 0.11.0): the Shopping List button at the auction house is always there. **New** makes a list in the dock and **Add item** searches as you type. **Buy all at or under** a price each, with a spend target, both as gold, silver and copper boxes. CraftRoute's lists work as before.
+
 ## 1.28.0
 
 - New recipes: Enchant Boots - Speed, Enchant Gloves - Arcane Power, Enchant Gloves - Holy Power (Enchanting) and Centaur Hoofwarmers (Leatherworking).
