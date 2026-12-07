@@ -779,18 +779,19 @@ local function ScanMerchant()
   for i = 1, GetMerchantNumItems() do
     local id = GetMerchantItemID(i)
     local price, _, avail, extended = MerchantSlotInfo(i)
-    if id and price and price > 0 and not extended then
+    if id and blackMarket and CraftRouteDB then
+      -- remembered as black market; his window is otherwise ignored (no Buy buttons there)
+      CraftRouteDB.blackMarket = CraftRouteDB.blackMarket or {}
+      CraftRouteDB.blackMarket[id] = true
+      if CraftRouteDB.vendorItems then CraftRouteDB.vendorItems[id] = nil end
+    elseif id and price and price > 0 and not extended then
       merchantIndex[id] = i   -- gold only
       local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id))
         or (GetMerchantItemInfo and (GetMerchantItemInfo(i)))
       if type(name) == "string" then merchantNames[name:lower()] = id end
       -- remembered (all characters): "Vendor" on reagents you're short of, away from a vendor -
       -- only what's always in stock (a limited-stock seller is too niche to send you to)
-      if CraftRouteDB and blackMarket then
-        CraftRouteDB.blackMarket = CraftRouteDB.blackMarket or {}
-        CraftRouteDB.blackMarket[id] = true
-        if CraftRouteDB.vendorItems then CraftRouteDB.vendorItems[id] = nil end
-      elseif CraftRouteDB and not (avail and avail >= 0) then
+      if CraftRouteDB and not (avail and avail >= 0) then
         CraftRouteDB.vendorItems = CraftRouteDB.vendorItems or {}
         CraftRouteDB.vendorItems[id] = true
       end

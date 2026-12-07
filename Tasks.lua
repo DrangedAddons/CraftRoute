@@ -332,7 +332,7 @@ local function VendorPlaces(itemID)
   local places = {}
   for i = 1, #ids do
     local npcID = ids[i]
-    if type(npcID) == "number" and not CAMP_VENDOR[npcID] then
+    if type(npcID) == "number" and not CAMP_VENDOR[npcID] and npcID ~= CR.BLACK_MARKET_NPC then
       local name = NpcDB.name(npcID)
       local faction = NpcDB.friendlyToFaction(npcID)
       -- Skip an id Questie doesn't name. A nil faction still counts as friendly, same as the

@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.28.5
+
+- The black market vendor (Mister Graphed) is ignored entirely: no Buy buttons while his window is open, and he's never pinned as the nearest vendor. Everything on his window is still remembered as black market, so it's priced from the AH.
+
 ## 1.28.4
 
 - Black market items (Mister Graphed's: Pyrite, Rosecap, Bauxite, Pitchblende, Frilled Lichen, the Pristine leathers, Fel Crystal, Torbernite, Death Lotus, Stranglevine, Arcane Crystal, Black Lotus, Gift of Galloping) are no longer vendor items. Auctionator stores his prices as vendor prices after a visit, so they were costed at black-market prices (Rosecap 20g) and given Vendor buttons. They're now priced from the AH, left on the shopping list, and anything else seen on his window is treated the same.
