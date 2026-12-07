@@ -236,6 +236,52 @@ local function ParseLine(t, l)
   Add(t, "block", l:match("block value of your shield by (%d+)"))
 end
 
+-- A recipe's description (r.fx, lowercased), for recipes with no item to read - enchants:
+-- "+7 agility", "increase the wearer's agility by 3", "add 5 to intellect and 5 to spirit",
+-- "+3 to all stats", "healing by up to 24 and damage by up to 8", "+5 frost resistance".
+-- Each match is cut out of the text as it's read, so a number is never counted twice.
+local ALL_STATS = { "sta", "str", "agi", "int", "spi" }
+local function ParseEffect(t, l)
+  -- a proc ("often ... increases Strength by 100 for 15 sec", "a chance to grant Insight") isn't
+  -- a stat the item has
+  if l:find("often") or l:find("a chance to") or l:find("for %d+ sec") then return end
+  local function Take(pattern, fn)
+    l = l:gsub(pattern, function(...) fn(...) return " " end)
+  end
+  local function AllResist(n) for s in pairs(SCHOOL) do if s ~= "holy" then Add(t, "r" .. s, n) end end end
+  Take("(%d+) to all stats", function(n) for _, k in ipairs(ALL_STATS) do Add(t, k, n) end end)
+  Take("(%d+) to all resistances", AllResist)
+  Take("resistance to all schools of magic by (%d+)", AllResist)
+  Take("resistance to (%a+) by (%d+)", function(s, n) if SCHOOL[s] then Add(t, "r" .. s, n) end end)
+  -- healing and spell damage: two stats, or one number for both (spell power is both)
+  Take("healing[%a' ]-by up to (%d+) and [%a' ]-damage[%a' ]-by up to (%d+)",
+    function(h, d) Add(t, "heal", h) Add(t, "spell", d) end)
+  Take("up to (%d+) points of healing[%a ]-and up to (%d+) points of damage",
+    function(h, d) Add(t, "heal", h) Add(t, "spell", d) end)
+  Take("damage and healing by up to (%d+)", function(n) Add(t, "heal", n) Add(t, "spell", n) end)
+  Take("(%d+) to spell power", function(n) Add(t, "heal", n) Add(t, "spell", n) end)
+  Take("(%d+) spell power", function(n) Add(t, "heal", n) Add(t, "spell", n) end)
+  Take("up to (%d+) damage to spells", function(n) Add(t, "spell", n) end)
+  Take("(%d+)%% critical strike", function(n) Add(t, "crit", n) end)
+  Take("(%d+)%% chance to dodge", function(n) Add(t, "dodge", n) end)
+  Take("(%a+) damage by up to (%d+)", function(s, n) if SCHOOL[s] then Add(t, s, n) end end)
+  Take("up to (%d+) additional (%a+) damage", function(n, s) if SCHOOL[s] then Add(t, s, n) end end)
+  Take("%+?(%d+) (%a+) resistance", function(n, s) if SCHOOL[s] then Add(t, "r" .. s, n) end end)
+  Take("%+(%d+) defense", function(n) Add(t, "def", n) end)
+  Take("defense skill[%a ]-by (%d+)", function(n) Add(t, "def", n) end)
+  Take("(%d+) additional armor", function(n) Add(t, "armor", n) end)
+  Take("armor by (%d+)", function(n) Add(t, "armor", n) end)
+  Take("(%d+) mana every 5 sec", function(n) Add(t, "mp5", n) end)
+  for word, k in pairs(PRIMARY) do
+    if k ~= "def" then
+      Take("%+(%d+) " .. word, function(n) Add(t, k, n) end)
+      Take("(%d+) to " .. word, function(n) Add(t, k, n) end)
+      Take("give (%d+) " .. word, function(n) Add(t, k, n) end)
+      Take(word .. "[%a' ]-by (%d+)", function(n) Add(t, k, n) end)
+    end
+  end
+end
+
 local statsOf = {}   -- recipe -> { key = value }, once its item's tooltip is in
 function CR.ItemStats(r)
   local t = statsOf[r]
@@ -246,6 +292,7 @@ function CR.ItemStats(r)
   for part in stats:gmatch("[^,]+") do
     ParseLine(t, (part:lower():gsub("^%s+", ""):gsub("%s+$", "")))
   end
+  if r.fx then ParseEffect(t, r.fx:lower()) end
   local fx = r.item and EffectText(r.item)
   if fx then
     -- the tooltip repeats the data's lines (+7 Strength, resistances, block): its value replaces

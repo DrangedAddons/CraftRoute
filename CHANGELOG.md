@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.28.3
+
+- Stat filter: enchants had no stats (they make no item, so there's no tooltip to read), so Enchanting's Filter > Stats offered only a few stats and Agility found nothing. Stats are now read from each enchant's description: attributes, all stats, healing and spell damage, school damage, spell power, resistances, defense, armor, mana per 5, crit and dodge. Procs (Crusader, Insight) don't count as stats.
+
 ## 1.28.2
 
 - Shopping dock (ShoppingDock 0.11.1): items that don't stack are priced each. A row of 83 at 77s each was read as one stack of 83 for 77s, so the dock skipped cheaper groups, counted one purchase as the whole group, and "Buy all at or under" could buy over your limit. The Add item list takes clicks.
