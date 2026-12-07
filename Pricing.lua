@@ -5,6 +5,34 @@ local GetItemInfo, GetItemCount, GetItemIcon, IsEquippedItem = CR.GetItemInfo, C
 
 local CALLER = "CraftRoute"
 
+-- The black market (Mister Graphed, npc 263384) sells these at its own prices. Auctionator stores
+-- whatever a merchant charges as the item's vendor price, so after a visit these would read as
+-- vendor items at black-market prices: they're priced from the AH and never called vendor items.
+-- Items seen on his window later are added to CraftRouteDB.blackMarket (UICraft.lua).
+CR.BLACK_MARKET_NPC = 263384
+local BLACK_MARKET = {
+  [12363] = true,  -- Arcane Crystal
+  [13468] = true,  -- Black Lotus
+  [248819] = true, -- Fel Crystal
+  [248820] = true, -- Torbernite
+  [248822] = true, -- Death Lotus
+  [249274] = true, -- Stranglevine
+  [249391] = true, -- Pyrite
+  [249399] = true, -- Frilled Lichen
+  [249424] = true, -- Rosecap
+  [249425] = true, -- Bauxite
+  [249426] = true, -- Pitchblende
+  [249427] = true, -- Pristine Leather
+  [249428] = true, -- Pristine Hide
+  [249429] = true, -- Pristine Scale
+  [271871] = true, -- Gift of Galloping
+}
+function CR.IsBlackMarket(itemID)
+  if not itemID then return false end
+  if BLACK_MARKET[itemID] then return true end
+  return CraftRouteDB and CraftRouteDB.blackMarket and CraftRouteDB.blackMarket[itemID] and true or false
+end
+
 function CR.HasAuctionator()
   return Auctionator and Auctionator.API and Auctionator.API.v1 and true or false
 end
@@ -33,7 +61,7 @@ function CR.GetUnitPrice(itemID)
   if CR.HasAuctionator() then
     local api = Auctionator.API.v1
     local ok, vendor = pcall(api.GetVendorPriceByItemID, CALLER, itemID)
-    if ok and vendor and vendor > 0 then
+    if ok and vendor and vendor > 0 and not CR.IsBlackMarket(itemID) then
       price, src = vendor, "vendor"
     else
       local ok2, ah = pcall(api.GetAuctionPriceByItemID, CALLER, itemID)

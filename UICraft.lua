@@ -772,6 +772,10 @@ local function ScanMerchant()
   wipe(merchantIndex)
   wipe(merchantNames)
   if not merchantOpen or not GetMerchantNumItems or not GetMerchantItemID then return end
+  -- the black market's window: what it sells is remembered as black market, never as vendor items
+  local guid = UnitGUID and UnitGUID("npc")
+  local npcID = guid and tonumber((select(6, strsplit("-", guid))))
+  local blackMarket = npcID == CR.BLACK_MARKET_NPC
   for i = 1, GetMerchantNumItems() do
     local id = GetMerchantItemID(i)
     local price, _, avail, extended = MerchantSlotInfo(i)
@@ -782,7 +786,11 @@ local function ScanMerchant()
       if type(name) == "string" then merchantNames[name:lower()] = id end
       -- remembered (all characters): "Vendor" on reagents you're short of, away from a vendor -
       -- only what's always in stock (a limited-stock seller is too niche to send you to)
-      if CraftRouteDB and not (avail and avail >= 0) then
+      if CraftRouteDB and blackMarket then
+        CraftRouteDB.blackMarket = CraftRouteDB.blackMarket or {}
+        CraftRouteDB.blackMarket[id] = true
+        if CraftRouteDB.vendorItems then CraftRouteDB.vendorItems[id] = nil end
+      elseif CraftRouteDB and not (avail and avail >= 0) then
         CraftRouteDB.vendorItems = CraftRouteDB.vendorItems or {}
         CraftRouteDB.vendorItems[id] = true
       end
@@ -799,7 +807,7 @@ end
 -- Sold by vendors? (seen on a merchant, or Auctionator knows a vendor price for it). Something this
 -- character can make itself isn't one: making it beats hunting down the odd vendor that has it.
 function CR.IsVendorItem(itemID)
-  if CR.ComponentMaker(nil, itemID) then return false end
+  if CR.ComponentMaker(nil, itemID) or CR.IsBlackMarket(itemID) then return false end
   if CraftRouteDB and CraftRouteDB.vendorItems and CraftRouteDB.vendorItems[itemID] then return true end
   local _, src = CR.GetUnitPrice(itemID)
   return src == "vendor"

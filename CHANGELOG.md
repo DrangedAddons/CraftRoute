@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.28.4
+
+- Black market items (Mister Graphed's: Pyrite, Rosecap, Bauxite, Pitchblende, Frilled Lichen, the Pristine leathers, Fel Crystal, Torbernite, Death Lotus, Stranglevine, Arcane Crystal, Black Lotus, Gift of Galloping) are no longer vendor items. Auctionator stores his prices as vendor prices after a visit, so they were costed at black-market prices (Rosecap 20g) and given Vendor buttons. They're now priced from the AH, left on the shopping list, and anything else seen on his window is treated the same.
+
 ## 1.28.3
 
 - Stat filter: enchants had no stats (they make no item, so there's no tooltip to read), so Enchanting's Filter > Stats offered only a few stats and Agility found nothing. Stats are now read from each enchant's description: attributes, all stats, healing and spell damage, school damage, spell power, resistances, defense, armor, mana per 5, crit and dodge. Procs (Crusader, Insight) don't count as stats.
