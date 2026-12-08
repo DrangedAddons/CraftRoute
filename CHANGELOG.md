@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.29.0
+- Enchanting for someone: while a trade window is open with their item in the "Will not be traded" slot, the Craft list shows only the enchants for that item's slot that you have the materials for, and opens the first one. The Filter button reads "Filter (trade)"; X turns it off for that item. Your saved filters aren't touched, and it ends when the trade closes.
+
 ## 1.28.5
 
 - The black market vendor (Mister Graphed) is ignored entirely: no Buy buttons while his window is open, and he's never pinned as the nearest vendor. Everything on his window is still remembered as black market, so it's priced from the AH.

@@ -204,6 +204,22 @@ local function TradeCandidate(fits)
            enchanted = (enchantment ~= nil and enchantment ~= "") or HasEnchant(link) }
 end
 
+-- While a trade is open with an item in its "Will not be traded" slot: that item's link and the
+-- enchant slot words that fit it ({ ["Weapon"] = true, ["2H Weapon"] = true } for a staff). nil
+-- otherwise. The Craft list filters on this while you're enchanting.
+function CR.TradeEnchantTarget()
+  if not (CR.tradeOpen and GetTradeTargetItemLink) then return nil end
+  local link = GetTradeTargetItemLink(TRADE_SLOT)
+  local id = link and tonumber(link:match("item:(%d+)"))
+  local loc = id and EquipLoc(id)
+  if not loc or loc == "" then return nil end
+  local kinds
+  for kind, fits in pairs(ENCHANT_SLOTS) do
+    if fits[loc] then kinds = kinds or {}; kinds[kind] = true end
+  end
+  return kinds and { link = link, kinds = kinds }
+end
+
 -- Gear you could put this enchant on: what you're wearing and what's in your bags (never the
 -- bank or alts). Bag items and unenchanted ones first, so your worn gear is the last resort.
 -- Unbound items are fine; enchanting one binds it, and the game asks you about that itself.

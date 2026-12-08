@@ -482,6 +482,15 @@ local function BuildDestItems(name)
   local q = (ui.destSearch or ""):lower()
   local all, learnedOf = {}, {}
   ui.destPresent = { quality = {}, slot = {}, type = {}, stats = {} }   -- what this profession has (the sub-lists offer only these)
+  -- enchanting for someone: their item is in the trade window, so show only the enchants for its
+  -- slot that you have the materials for. On top of the saved filters, never stored in them; X
+  -- turns it off for that item.
+  if not CR.tradeOpen then ui.tradeDismissed = nil end
+  local trade = pn == "Enchanting" and CR.TradeEnchantTarget and CR.TradeEnchantTarget() or nil
+  if trade and ui.tradeDismissed == trade.link then trade = nil end
+  local tradeNew = (trade and trade.link) ~= (ui.tradeFilter and ui.tradeFilter.link)
+  if tradeNew then ui.keepScroll = false end
+  ui.tradeFilter = trade
   for _, r in pairs(p.recipes) do
     ui.destPresent.quality[r.q or 1] = true
     ui.destPresent.slot[RecipeSlot(r)] = true
@@ -492,6 +501,10 @@ local function BuildDestItems(name)
     learnedOf[r.spell] = learned
     local F, ok = DestFilters(name), CR.RecipeMatches(r, q)
     if ok and (F.learned or F.unlearned) then ok = (F.learned and learned) or (F.unlearned and not learned) end
+    if ok and trade then
+      local _, kind = CR.EnchantSlotFor(r)
+      ok = kind ~= nil and trade.kinds[kind] == true and CR.CraftsReady(pn, r) > 0
+    end
     if ok and F.mats then ok = CR.CraftsReady(pn, r) > 0 end
     -- your level, class and skills can use the item (one still loading stays until it's in)
     if ok and F.usable then ok = CR.ItemUsable(r.item) ~= false end
@@ -550,6 +563,10 @@ local function BuildDestItems(name)
     return a.name < b.name
   end)
   if ui.destSelected and not p.recipes[ui.destSelected] then ui.destSelected = nil end
+  -- a new trade item: open the first enchant that's ready for it
+  if tradeNew and trade and all[1] then
+    ui.destSelected, ui.destSide = all[1].spell, "left"
+  end
   local favs = {}
   for _, spell in ipairs(DestList(name)) do
     local r = p.recipes[spell]
@@ -5417,7 +5434,11 @@ local function BuildOverlay()
     end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText("Filter")
-    if #lines == 0 then
+    if ui.tradeFilter then
+      GameTooltip:AddLine("Trade: enchants for " .. ui.tradeFilter.link .. " you have materials for.", 1, 0.82, 0, true)
+      GameTooltip:AddLine("X turns this off for that item.", 0.8, 0.8, 0.8, true)
+    end
+    if #lines == 0 and not ui.tradeFilter then
       GameTooltip:AddLine("Nothing filtered. Open it for learned, materials, quality, slot and stats.", 0.8, 0.8, 0.8, true)
     end
     for _, l in ipairs(lines) do GameTooltip:AddLine(l, 1, 1, 1, true) end
@@ -5453,6 +5474,13 @@ local function BuildOverlay()
   CR.ThemeRegisterButton(frame.destFilterClear)
   frame.destFilterClear:SetScript("OnClick", function()
     local F = DestFilters(PlanProfession())
+    if ui.tradeFilter then
+      -- first click: just the trade filter, for this item
+      ui.tradeDismissed, ui.tradeFilter = ui.tradeFilter.link, nil
+      ui.keepScroll = false
+      frame:Refresh()
+      return
+    end
     for k in pairs(F) do F[k] = nil end
     SetDestSort(PlanProfession(), "level")
     CR.SetDestSortLow(PlanProfession(), false)
@@ -5493,8 +5521,12 @@ local function BuildOverlay()
       m.hint:SetShown(m:GetText() == "" and not m:HasFocus())
     end
     if F.lvlMin or F.lvlMax then n = n + 1 end
-    self:SetText(n > 0 and string.format("Filter (%d)", n) or "Filter")
-    frame.destFilterClear:SetEnabled(n > 0 or DestSort(PlanProfession()) ~= "level")
+    if ui.tradeFilter then
+      self:SetText("Filter (trade)")
+    else
+      self:SetText(n > 0 and string.format("Filter (%d)", n) or "Filter")
+    end
+    frame.destFilterClear:SetEnabled(n > 0 or ui.tradeFilter ~= nil or DestSort(PlanProfession()) ~= "level")
   end
   frame:HookScript("OnHide", function() pop:Hide() sub:Hide() end)
 
