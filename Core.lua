@@ -468,6 +468,73 @@ local function OpenProfessionFromUI()
   end
 end
 
+-- Reagents as the game has them. The built-in lists come from a recipe site that lags behind
+-- Forever's patches (Enchant Necklace - Agility went from 8 Large Radiant Shards to 2 before the
+-- site caught up), so each open profession window's recipes are read once a session from
+-- GetRecipeSchematic, which also answers for recipes you haven't learned. What it says is saved
+-- account-wide and applied at login, so the planner, costs and alts use it with the window shut.
+-- Only required basic reagents; anything it can't read keeps the built-in list.
+local function GameReagents(spell)
+  if not (C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic) then return nil end
+  local ok, s = pcall(C_TradeSkillUI.GetRecipeSchematic, spell, false)
+  if not ok or type(s) ~= "table" or type(s.reagentSlotSchematics) ~= "table" then return nil end
+  local basic = Enum and Enum.CraftingReagentType and Enum.CraftingReagentType.Basic
+  local list = {}
+  for _, slot in ipairs(s.reagentSlotSchematics) do
+    if (slot.reagentType == nil or basic == nil or slot.reagentType == basic) and slot.required ~= false then
+      local rg = type(slot.reagents) == "table" and slot.reagents[1]
+      local id, n = rg and rg.itemID, slot.quantityRequired
+      if type(id) ~= "number" or type(n) ~= "number" or n < 1 then return nil end
+      list[#list + 1] = { id, n }
+    end
+  end
+  return #list > 0 and list or nil
+end
+
+local function SameReagents(a, b)
+  if #a ~= #b then return false end
+  for i = 1, #a do
+    if a[i][1] ~= b[i][1] or a[i][2] ~= b[i][2] then return false end
+  end
+  return true
+end
+
+-- Puts the game's list on the recipe; true if it changed anything.
+local function UseGameReagents(r, list)
+  if not (r and list) or SameReagents(r.reagents or {}, list) then return false end
+  r.builtReagents = r.builtReagents or r.reagents
+  r.reagents = list
+  return true
+end
+
+-- Login: the lists saved from earlier windows.
+function CR.ApplySavedReagents()
+  local saved = CraftRouteDB and CraftRouteDB.gameReagents
+  if type(saved) ~= "table" then return end
+  for _, p in pairs(CR.professions) do
+    for spell, r in pairs(p.recipes or {}) do
+      if type(saved[spell]) == "table" then UseGameReagents(r, saved[spell]) end
+    end
+  end
+end
+
+-- Once a session per profession, while its window is open. True if a recipe changed.
+local reagentsRead = {}
+local function ReadGameReagents(profName, prof)
+  if reagentsRead[profName] or not CraftRouteDB then return false end
+  reagentsRead[profName] = true
+  CraftRouteDB.gameReagents = CraftRouteDB.gameReagents or {}
+  local saved, changed = CraftRouteDB.gameReagents, false
+  for spell, r in pairs(prof.recipes) do
+    local list = GameReagents(spell)
+    if list then
+      saved[spell] = list
+      if UseGameReagents(r, list) then changed = true end
+    end
+  end
+  return changed
+end
+
 -- One walk of the open profession window. Fills the live map (learned and how
 -- many you can make) and the saved known list. Returns the profession and
 -- whether a recipe was newly marked known. nil when nothing is open yet.
@@ -491,6 +558,7 @@ function CR.ReadOpenRecipes()
       end
     end
     liveRecipes.prof, liveRecipes.token, liveRecipes.map = profName, liveToken, map
+    if ReadGameReagents(profName, prof) then learnedChanged = true end
     return profName, learnedChanged
   end
   if GetTradeSkillLine and GetNumTradeSkills then
@@ -658,6 +726,7 @@ local function OnEvent(event, ...)
   end
   if not CraftRouteCharDB then return end
   if event == "PLAYER_LOGIN" or event == "SKILL_LINES_CHANGED" then
+    if event == "PLAYER_LOGIN" then CR.ApplySavedReagents() end
     CR.ScanSkills()
     -- The stamp is what a later profession-window open compares against.
     CR.skillStamp = CR.SkillStamp()

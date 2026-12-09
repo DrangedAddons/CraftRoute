@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.30.0
+- Reagents now come from the game. Opening a profession window reads every recipe's reagents from the client once a session and saves them, so recipes Forever has changed show the right amounts everywhere (Craft view, costs, shopping list, route) even with the window shut. Example: Enchant Necklace - Agility needs 2 Large Radiant Shards and 2 Magenta Dye, not 8 and 4. Recipes the game won't describe keep the built-in list.
+
 ## 1.29.1
 - Recipe data rebuilt against TrainerSpells 1.2.6 and fresh recipe pages. No recipes added or removed. 206 recipes name where their pattern drops instead of "World drop", and Heavy Mageweave, Runecloth and Heavy Runecloth Bandage learn at 240, 260 and 290 (trainer values). With TrainerSpells installed these already applied at login; this updates the built-in fallback.
 
