@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.29.1
+- Recipe data rebuilt against TrainerSpells 1.2.6 and fresh recipe pages. No recipes added or removed. 206 recipes name where their pattern drops instead of "World drop", and Heavy Mageweave, Runecloth and Heavy Runecloth Bandage learn at 240, 260 and 290 (trainer values). With TrainerSpells installed these already applied at login; this updates the built-in fallback.
+
 ## 1.29.0
 - Enchanting for someone: while a trade window is open with their item in the "Will not be traded" slot, the Craft list shows only the enchants for that item's slot that you have the materials for, and opens the first one. The Filter button reads "Filter (trade)"; X turns it off for that item. Your saved filters aren't touched, and it ends when the trade closes.
 
