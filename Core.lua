@@ -226,6 +226,9 @@ SlashCmdList.CRAFTROUTE = function(msg)
     else
       CR.Print("Recipe data: TrainerSpells not loaded - using CraftRoute's built-in recipe data.")
     end
+    local gr = CR.gameReagentStats or {}
+    CR.Print(string.format("Reagents: %d recipes read from the game this session, %d differ from the built-in lists.",
+      gr.read or 0, gr.changed or 0))
   elseif msg == "bg" then
     if CR.DebugBackground then CR.DebugBackground() end
   elseif msg == "tracker" then
@@ -470,11 +473,15 @@ end
 
 -- Reagents as the game has them. The built-in lists come from a recipe site that lags behind
 -- Forever's patches (Enchant Necklace - Agility went from 8 Large Radiant Shards to 2 before the
--- site caught up), so each open profession window's recipes are read once a session from
--- GetRecipeSchematic, which also answers for recipes you haven't learned. What it says is saved
--- account-wide and applied at login, so the planner, costs and alts use it with the window shut.
--- Only required basic reagents; anything it can't read keeps the built-in list.
-local function GameReagents(spell)
+-- site caught up). Every recipe of every profession is read once a session, shortly after login:
+-- GetRecipeSchematic where the client answers, else the recipe spell's own tooltip ("Reagents:
+-- Greater Nether Essence (2), Large Radiant Shard (2), ..."), which works for professions you
+-- don't have. Results are saved account-wide and applied at login before anything plans. Only
+-- required basic reagents; a recipe the game can't describe (or names an item CraftRoute doesn't
+-- know) keeps the built-in list.
+CR.gameReagentStats = { read = 0, changed = 0 }
+
+local function SchematicReagents(spell)
   if not (C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic) then return nil end
   local ok, s = pcall(C_TradeSkillUI.GetRecipeSchematic, spell, false)
   if not ok or type(s) ~= "table" or type(s.reagentSlotSchematics) ~= "table" then return nil end
@@ -489,6 +496,61 @@ local function GameReagents(spell)
     end
   end
   return #list > 0 and list or nil
+end
+
+local nameToID
+local function ItemIDByName(name)
+  if not nameToID then
+    nameToID = {}
+    -- two items with one name (false): no guessing, the recipe keeps its built-in list
+    for id, n in pairs(CR.itemNames or {}) do
+      if nameToID[n] == nil then nameToID[n] = id elseif nameToID[n] ~= id then nameToID[n] = false end
+    end
+  end
+  if nameToID[name] == false then return nil end
+  if nameToID[name] then return nameToID[name] end
+  -- a reagent the built-in data doesn't have: the client knows it once it's cached
+  local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+  local id = f and f(name)
+  return type(id) == "number" and id or nil
+end
+
+local function Plain(t)
+  return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|n", "\n"))
+end
+
+local function TooltipReagents(spell)
+  if not (C_TooltipInfo and C_TooltipInfo.GetSpellByID) then return nil end
+  local ok, data = pcall(C_TooltipInfo.GetSpellByID, spell)
+  if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+  for i, line in ipairs(data.lines) do
+    local t = type(line.leftText) == "string" and Plain(line.leftText)
+    local rest = t and t:match("^%s*Reagents:%s*(.-)%s*$")
+    if rest then
+      -- "Reagents:" can be a line of its own, with the list on the next
+      if rest == "" then
+        local nxt = data.lines[i + 1]
+        rest = nxt and type(nxt.leftText) == "string" and Plain(nxt.leftText):match("^%s*(.-)%s*$") or ""
+      end
+      if rest == "" then return nil end
+      local list = {}
+      for part in (rest .. ","):gmatch("%s*(.-)%s*,") do
+        if part ~= "" then
+          local name, n = part:match("^(.-)%s*%((%d+)%)$")
+          name, n = name or part, tonumber(n) or 1
+          local id = ItemIDByName(name)
+          if not id then return nil end
+          list[#list + 1] = { id, n }
+        end
+      end
+      return #list > 0 and list or nil
+    end
+  end
+  return nil
+end
+
+local function GameReagents(spell)
+  return SchematicReagents(spell) or TooltipReagents(spell)
 end
 
 local function SameReagents(a, b)
@@ -507,7 +569,7 @@ local function UseGameReagents(r, list)
   return true
 end
 
--- Login: the lists saved from earlier windows.
+-- Login: the lists saved last session.
 function CR.ApplySavedReagents()
   local saved = CraftRouteDB and CraftRouteDB.gameReagents
   if type(saved) ~= "table" then return end
@@ -518,19 +580,53 @@ function CR.ApplySavedReagents()
   end
 end
 
--- Once a session per profession, while its window is open. True if a recipe changed.
+-- One recipe; true if its reagents changed.
+local function ReadRecipeReagents(r)
+  local list = GameReagents(r.spell)
+  if not list then return false end
+  CraftRouteDB.gameReagents[r.spell] = list
+  CR.gameReagentStats.read = CR.gameReagentStats.read + 1
+  if UseGameReagents(r, list) then
+    CR.gameReagentStats.changed = CR.gameReagentStats.changed + 1
+    return true
+  end
+  return false
+end
+
+-- Every recipe, 40 a frame so login doesn't hitch; replans once at the end if anything changed.
+function CR.ScanGameReagents()
+  if not CraftRouteDB then return end
+  CraftRouteDB.gameReagents = CraftRouteDB.gameReagents or {}
+  local queue = {}
+  for _, p in pairs(CR.professions) do
+    for _, r in pairs(p.recipes or {}) do queue[#queue + 1] = r end
+  end
+  local i, changed = 1, false
+  local function step()
+    local stop = math.min(i + 39, #queue)
+    for j = i, stop do
+      if ReadRecipeReagents(queue[j]) then changed = true end
+    end
+    i = stop + 1
+    if i <= #queue and C_Timer and C_Timer.After then
+      C_Timer.After(0, function() CR.SafeCall(step) end)
+    elseif changed then
+      CR.NotifyChanged()
+    end
+  end
+  step()
+end
+
+-- The open profession window again, once a session: the schematic may answer there when it
+-- didn't at login. True if a recipe changed.
 local reagentsRead = {}
 local function ReadGameReagents(profName, prof)
   if reagentsRead[profName] or not CraftRouteDB then return false end
   reagentsRead[profName] = true
   CraftRouteDB.gameReagents = CraftRouteDB.gameReagents or {}
-  local saved, changed = CraftRouteDB.gameReagents, false
-  for spell, r in pairs(prof.recipes) do
-    local list = GameReagents(spell)
-    if list then
-      saved[spell] = list
-      if UseGameReagents(r, list) then changed = true end
-    end
+  local changed = false
+  for _, r in pairs(prof.recipes) do
+    if ReadRecipeReagents(r) then changed = true end
   end
   return changed
 end
@@ -726,7 +822,11 @@ local function OnEvent(event, ...)
   end
   if not CraftRouteCharDB then return end
   if event == "PLAYER_LOGIN" or event == "SKILL_LINES_CHANGED" then
-    if event == "PLAYER_LOGIN" then CR.ApplySavedReagents() end
+    if event == "PLAYER_LOGIN" then
+      CR.ApplySavedReagents()
+      -- item names in spell tooltips need a moment after login
+      if C_Timer and C_Timer.After then C_Timer.After(5, function() CR.SafeCall(CR.ScanGameReagents) end) end
+    end
     CR.ScanSkills()
     -- The stamp is what a later profession-window open compares against.
     CR.skillStamp = CR.SkillStamp()

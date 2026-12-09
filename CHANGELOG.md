@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.30.1
+- Game reagents now cover every profession, learned or not, with no window open. A few seconds after login every recipe is read from the game (the recipe's own tooltip where the profession window can't answer) and saved. 1.30.0 only read the open profession window, so a profession you don't have kept the old amounts. `/cr data` says how many recipes were read and how many differ from the built-in lists.
+
 ## 1.30.0
 - Reagents now come from the game. Opening a profession window reads every recipe's reagents from the client once a session and saves them, so recipes Forever has changed show the right amounts everywhere (Craft view, costs, shopping list, route) even with the window shut. Example: Enchant Necklace - Agility needs 2 Large Radiant Shards and 2 Magenta Dye, not 8 and 4. Recipes the game won't describe keep the built-in list.
 
