@@ -86,13 +86,19 @@ local function GatheringTarget()
 end
 
 -- Hide a professions frame that has no trade skill loaded. CloseTradeSkill leaves it up.
+-- In combat the game can refuse an addon's HideUIPanel: the frame is then hidden directly.
 local function HideProfessionsFrame()
   if not ProfessionsFrame then return end
-  if HideUIPanel then HideUIPanel(ProfessionsFrame) else ProfessionsFrame:Hide() end
+  if HideUIPanel then pcall(HideUIPanel, ProfessionsFrame) end
+  if ProfessionsFrame:IsShown() then pcall(ProfessionsFrame.Hide, ProfessionsFrame) end
 end
 
 function CraftRoute_KeybindPressed()
-  if InCombatLockdown() then CR.Print("Can't open professions in combat.") return end
+  -- closing works in combat too; only opening waits for the fight to end
+  if InCombatLockdown() and not (ProfessionsFrame and ProfessionsFrame:IsShown()) then
+    CR.Print("Can't open professions in combat.")
+    return
+  end
   -- the window's up (whatever profession, whatever tab): it closes - the key opens and closes the
   -- whole window
   if ProfessionsFrame and ProfessionsFrame:IsShown() then
