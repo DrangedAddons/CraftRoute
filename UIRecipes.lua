@@ -44,31 +44,62 @@ local function StructuresMet(r)
   return next(met) and met or nil
 end
 
--- "Anvil required" - always that text: red, each station green while you're standing at it
--- (profession window open).
-function CR.StructureText(r)
+-- Specializations, by the spec's spell ID (r.spec, from Wowhead's Forever spell data via
+-- tools/specs.json). Only Blacksmithing, Engineering and Leatherworking have any.
+CR.SPECS = {
+  [9788] = "Armorsmith", [9787] = "Weaponsmith",
+  [17039] = "Master Swordsmith", [17040] = "Master Hammersmith", [17041] = "Master Axesmith",
+  [20219] = "Gnomish Engineer", [20222] = "Goblin Engineer",
+  [10656] = "Dragonscale Leatherworking", [10658] = "Elemental Leatherworking", [10660] = "Tribal Leatherworking",
+}
+local SPEC_CARDS = { [20219] = 10790, [20222] = 10791 }   -- Engineering's membership cards count too
+function CR.SpecName(id) return id and (CR.SPECS[id] or ("Specialization " .. id)) or nil end
+-- Do you have this spec (by its spell ID)? Same check as the routes' spec steps.
+function CR.KnowsSpecID(id)
+  if not (id and CR.KnowsSpec) then return false end
+  return CR.KnowsSpec({ spell = id, name = CR.SpecName(id), card = SPEC_CARDS[id] }) and true or false
+end
+-- Do you have the spec this recipe needs? nil when it needs none.
+function CR.HasRecipeSpec(r)
+  if not r.spec then return nil end
+  return CR.KnowsSpecID(r.spec)
+end
+
+-- Everything the recipe needs besides skill and reagents: its stations, then its specialization.
+-- { { name, met } }; a station is met while you're standing at it, the spec once you have it.
+local function Requirements(r)
+  local out = {}
   local list = CR.RequiredStructures(r)
+  if #list > 0 then
+    local met = StructuresMet(r) or {}
+    for _, name in ipairs(list) do table.insert(out, { name, met[name] == true }) end
+  end
+  if r.spec then table.insert(out, { CR.SpecName(r.spec), CR.HasRecipeSpec(r) == true }) end
+  return out
+end
+
+-- "Anvil required" - always that text: red, each station green while you're standing at it
+-- (profession window open). The specialization is on the same line, green once you have it.
+function CR.StructureText(r)
+  local list = Requirements(r)
   if #list == 0 then return nil end
-  local met = StructuresMet(r) or {}
   local parts, all = {}, true
-  for _, name in ipairs(list) do
-    local here = met[name] == true
-    all = all and here
-    table.insert(parts, CR.ColorText(name, here and "40ff40" or "ff4040"))
+  for _, q in ipairs(list) do
+    all = all and q[2]
+    table.insert(parts, CR.ColorText(q[1], q[2] and "40ff40" or "ff4040"))
   end
   return table.concat(parts, CR.ColorText(", ", all and "40ff40" or "ff4040"))
     .. CR.ColorText(" required", all and "40ff40" or "ff4040")
 end
 
--- Just the station names, each green when you're at one and red when not ("Sewing Machine").
+-- Just the station and spec names, each green when met and red when not ("Sewing Machine").
 -- nil when it needs none.
 function CR.StructureNames(r)
-  local list = CR.RequiredStructures(r)
+  local list = Requirements(r)
   if #list == 0 then return nil end
-  local met = StructuresMet(r) or {}
   local parts = {}
-  for _, name in ipairs(list) do
-    table.insert(parts, CR.ColorText(name, met[name] == true and "40ff40" or "ff4040"))
+  for _, q in ipairs(list) do
+    table.insert(parts, CR.ColorText(q[1], q[2] and "40ff40" or "ff4040"))
   end
   return table.concat(parts, ", ")
 end

@@ -481,7 +481,7 @@ local function BuildDestItems(name)
   if not p then return {}, {}, { profName = pn, dest = true } end
   local q = (ui.destSearch or ""):lower()
   local all, learnedOf = {}, {}
-  ui.destPresent = { quality = {}, slot = {}, type = {}, stats = {} }   -- what this profession has (the sub-lists offer only these)
+  ui.destPresent = { quality = {}, slot = {}, type = {}, stats = {}, spec = {} }   -- what this profession has (the sub-lists offer only these)
   -- enchanting for someone: their item is in the trade window, so show only the enchants for its
   -- slot that you have the materials for. On top of the saved filters, never stored in them; X
   -- turns it off for that item.
@@ -497,6 +497,7 @@ local function BuildDestItems(name)
     ui.destPresent.quality[r.q or 1] = true
     ui.destPresent.slot[RecipeSlot(r)] = true
     ui.destPresent.type[CR.RecipeType(r)] = true
+    ui.destPresent.spec[r.spec or 0] = true
     local st = CR.ItemStats(r)
     for k in pairs(st) do ui.destPresent.stats[k] = true end
     local learned = CR.RecipeLearned(pn, r) == true
@@ -527,6 +528,8 @@ local function BuildDestItems(name)
     if ok and F.quality and next(F.quality) then ok = F.quality[r.q or 1] and true or false end
     if ok and F.slot and next(F.slot) then ok = F.slot[RecipeSlot(r)] and true or false end
     if ok and F.type and next(F.type) then ok = F.type[CR.RecipeType(r)] and true or false end
+    -- specialization: the ticked specs (0 = recipes that need none)
+    if ok and F.spec and next(F.spec) then ok = F.spec[r.spec or 0] and true or false end
     if ok and F.stats then
       -- every ticked stat, at least its minimum (true = any amount)
       for k, min in pairs(F.stats) do
@@ -5085,7 +5088,7 @@ local function BuildOverlay()
   CR.ThemeRegisterButton(frame.destFilterDD)
   local pop = CreateFrame("Frame", nil, frame, "BackdropTemplate")
   pop:SetFrameStrata("DIALOG")
-  pop:SetSize(160, 10 * 22 + 18 + 30)
+  pop:SetSize(160, 11 * 22 + 18 + 30)   -- 5 tickboxes, 6 sub-lists, the level row
   pop:SetPoint("TOPRIGHT", frame.destFilterDD, "BOTTOMRIGHT", 0, -2)
   CR.Backdrop(pop, 0.05, 0.05, 0.07, 0.97)
   pop:EnableMouse(true)
@@ -5160,6 +5163,21 @@ local function BuildOverlay()
             table.insert(out, { g[1], g[2] })
           end
         end
+        return out
+      end },
+    { key = "spec", label = "Specialization", options = function()
+        -- this profession's specs (yours marked), then "None" for the recipes anyone can make
+        local out, have = {}, ui.destPresent and ui.destPresent.spec or {}
+        for id in pairs(have) do
+          if id ~= 0 then
+            local name = CR.SpecName(id)
+            local yours = CR.KnowsSpecID and CR.KnowsSpecID(id)
+            table.insert(out, { id, yours and (name .. CR.ColorText(" (yours)", "40ff40")) or name, sortName = name })
+          end
+        end
+        if #out == 0 then return { { header = "None in this profession" } } end
+        table.sort(out, function(a, b) return a.sortName < b.sortName end)
+        table.insert(out, { 0, "None needed" })
         return out
       end },
     { key = "stats", label = "Stats", minBox = true, options = function()
@@ -5506,7 +5524,7 @@ local function BuildOverlay()
       GameTooltip:AddLine("X turns this off for that item.", 0.8, 0.8, 0.8, true)
     end
     if #lines == 0 and not ui.tradeFilter then
-      GameTooltip:AddLine("Nothing filtered. Open it for learned, materials, quality, slot and stats.", 0.8, 0.8, 0.8, true)
+      GameTooltip:AddLine("Nothing filtered. Open it for learned, materials, quality, slot, specialization and stats.", 0.8, 0.8, 0.8, true)
     end
     for _, l in ipairs(lines) do GameTooltip:AddLine(l, 1, 1, 1, true) end
     GameTooltip:Show()

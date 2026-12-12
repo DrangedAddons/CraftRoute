@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.33.0
+- Recipes that need a specialization now say so, on the same line as the crafting station: "Dragonscale Leatherworking required", red until you have it and green once you do. It shows in recipe tooltips, the recipe details, the to-do card and next to the name in your Craft list. 137 recipes across Blacksmithing, Engineering and Leatherworking, taken from Wowhead's Forever data.
+- New Filter > Specialization list: tick one or more specs to see only their recipes, or "None needed" for the ones anyone can make. Yours is marked. Nothing is ticked by default.
+
 ## 1.32.1
 - The X next to Filter in the Craft view now clears the search box too, along with the filters and sort. It's clickable when only a search is set. While trading, the first click still only turns off the trade filter.
 
