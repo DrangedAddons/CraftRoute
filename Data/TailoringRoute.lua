@@ -1,26 +1,29 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Tailoring guide
--- (https://www.wow-professions.com/forever/tailoring-leveling-guide, beta data, as of 12 Nov 2026).
--- 225-265 is the guide's untested draft. It hasn't settled 265-300: it names two world drop
--- patterns as the candidates, so that's a choice between them with estimated crafts.
+-- (https://www.wow-professions.com/forever/tailoring-leveling-guide, as of 12 Dec 2026).
+-- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
+-- 280-300 depends on which world drop pattern you can get, so that's a choice between the two.
+-- The guide's Loom recipes (Cenarion Circle, 285-300) aren't modelled: they need a Loom someone
+-- else placed, and the guide has nothing for 280-285 on that path.
 -- Bolts are Tailoring recipes, so any bolts you're short of are added as extra crafts.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
 CR.RegisterRoute("Tailoring", {
-  source = "wow-professions.com (Forever beta)",
+  source = "wow-professions.com (Forever)",
   routeEnd = 300,
   maxSkill = 300,
 
   tiers = {
     { name = "Apprentice", cap = 75,  skill = 0,   level = 0 },
     { name = "Journeyman", cap = 150, skill = 50,  level = 10,
-      where = "{H:Magar (Orgrimmar), Rhiannon Davis (Undercity) or Tepa (Thunder Bluff)}"
-        .. "{A:Sellandus (Stormwind), Jormund Stonebrow (Ironforge) or Me'lynn (Darnassus)}" },
+      where = "{H:Magar (Orgrimmar), Rhiannon Davis (Undercity), Tepa (Thunder Bluff)}"
+        .. "{A:Sellandus (Stormwind), Jormund Stonebrow (Ironforge), Me'lynn (Darnassus)} or Othesia Evengale / "
+        .. "Taleen Shimmerthread (Zephras Isle) (5 silver)" },
     { name = "Expert",     cap = 225, skill = 125, level = 20,
       where = "{H:Josef Gregorian, Undercity}{A:Georgio Bolero, Stormwind City} (50 silver)" },
     { name = "Artisan",    cap = 300, skill = 200, level = 35,
       where = "{H:Daryl Stack, Tarren Mill, Hillsbrad Foothills}{A:Timothy Worthington, Theramore Isle, "
-        .. "Dustwallow Marsh}" },
+        .. "Dustwallow Marsh} (5 gold)" },
   },
 
   commonMats = {
@@ -32,46 +35,85 @@ CR.RegisterRoute("Tailoring", {
   },
 
   choices = {
-    { key = "j100", label = "100-125", options = {
-      { key = "silk", label = "Bolts of Silk" },
-      { key = "shoulders", label = "Shoulders (stopping at 150)" },
+    { key = "e150", label = "150-171", options = {
+      { key = "vest", label = "Crimson Silk Vest" },
+      { key = "cloak", label = "Azure Silk Cloak (vendor pattern, Arathi / Alterac)" },
     }},
     { key = "e215", label = "215-225", options = {
-      { key = "bags", label = "Mageweave Bags" },
-      { key = "belt", label = "Runecloth Belts (needs Artisan, level 35)" },
+      { key = "bags", label = "Red Mageweave Bags" },
+      { key = "belt", label = "Runecloth Belts" },
     }},
-    { key = "a265", label = "265-300", options = {
+    { key = "a240", label = "240-280", options = {
+      { key = "gloves", label = "Runecloth Gloves, then Runecloth Cuffs" },
+      { key = "cloak", label = "Brightcloth Cloak (AH pattern), then Runecloth Cuffs" },
+      { key = "shoulders", label = "No Cuffs pattern: Runecloth Gloves, then Runecloth Shoulders" },
+    }},
+    { key = "a280", label = "280-300", options = {
       { key = "shoulders", label = "Runecloth Shoulders (world drop pattern)" },
-      { key = "turban", label = "Wizardweave Turban (world drop pattern)" },
+      { key = "turban", label = "Wizardweave Turban (rare world drop pattern)" },
     }},
   },
 
   steps = {
+    -- Apprentice (1-55)
     { from = 1,   to = 30,  spell = 2963,  crafts = 30, note = "Keep the bolts for the belts" },
-    { from = 30,  to = 55,  spell = 8776,  crafts = 28 },
-    { from = 55,  to = 80,  spell = 2964,  crafts = 45,
-      note = "Learn Journeyman first - no skill points above 75 until you do. Keep the bolts - you need 153 by 140" },
+    { from = 30,  to = 55,  spell = 8776,  crafts = 28,
+      note = "Coarse Thread from the Tailoring Supply vendor{H: - near the Tirisfal Glades trainer, Abigail Shiel "
+        .. "in Brill}" },
+
+    -- Journeyman (55-140)
+    { from = 55,  to = 80,  spell = 2964,  crafts = 37,
+      note = "Learn Journeyman first - no skill points above 75 until you do. Keep the bolts" },
     { from = 80,  to = 95,  spell = 2402,  crafts = 22,
       note = "If the bolts already took you past 80, make capes until 95" },
     { from = 95,  to = 100, spell = 3848,  crafts = 5 },
-    { from = 100, to = 120, spell = 3839,  crafts = 54, when = { j100 = "silk" },
-      note = "Keep the bolts - you need 184 by 190" },
-    { from = 100, to = 120, spell = 3848,  crafts = 23, when = { j100 = "shoulders" } },
-    { from = 120, to = 125, spell = 3852,  crafts = 5,
-      note = "Elixir of Wisdom from the AH or an Alchemist" },
-    { from = 125, to = 140, spell = 3852,  crafts = 24, note = "Yellow the whole way - you might need a few more" },
-    { from = 140, to = 150, spell = 3865,  crafts = 23, note = "Keep the bolts - you need 191 by 225" },
-    { from = 150, to = 170, spell = 8791,  crafts = 20 },
-    { from = 170, to = 190, spell = 8799,  crafts = 26, note = "Yellow from 180 - you might need a few more" },
-    { from = 190, to = 215, spell = 12074, crafts = 29 },
-    { from = 215, to = 225, spell = 12065, crafts = 26, when = { e215 = "bags" } },
+    { from = 100, to = 120, spell = 3839,  crafts = 55, note = "Keep the bolts - you need 203 by 185" },
+    { from = 120, to = 125, spell = 8760,  crafts = 5 },
+    { from = 125, to = 140, spell = 3813,  crafts = 15 },
+
+    -- Expert (140-200)
+    { from = 140, to = 150, spell = 3865,  crafts = 23,
+      note = "Only the Expert trainers teach this. Keep the bolts - you need 144 by 225" },
+    { from = 150, to = 171, spell = 8791,  crafts = 21, when = { e150 = "vest" },
+      note = "Learn Expert first - they teach every recipe up to 200" },
+    { from = 150, to = 171, spell = 8786,  crafts = 26, when = { e150 = "cloak" },
+      note = "A bit cheaper, but the pattern is from {H:Jun'ha in Hammerfall, Arathi Highlands}{A:Norvin "
+        .. "Alderman in Dalaran, Alterac Mountains} - binds when picked up. Learn Expert first" },
+    { from = 171, to = 185, spell = 8799,  crafts = 16 },
+    { from = 185, to = 200, spell = 12049, crafts = 22, note = "Yellow the whole way - you might need a few more" },
+
+    -- Artisan (200-300)
+    { from = 200, to = 205, spell = 12074, crafts = 5,
+      note = "Only the Artisan trainers teach this - not the Expert trainers in Undercity / Stormwind"
+        .. "{A:. You can't buy Rune Thread in Theramore - bring it}" },
+    { from = 205, to = 215, spell = 18401, crafts = 23, note = "Keep the bolts - you need 311 by 280" },
+    { from = 215, to = 225, spell = 12079, crafts = 17, when = { e215 = "bags" },
+      note = "Yellow the whole way - if you don't reach 225, go on with the Runecloth Belts" },
     { from = 215, to = 225, spell = 18402, crafts = 10, when = { e215 = "belt" } },
+    { kind = "guide", from = 225, to = 240,
+      text = "Working Overtime Legacy Perk: the craft counts are for characters without it. With it, yellow "
+        .. "and green steps need fewer crafts - buy their materials in smaller batches and stop at the next step." },
     { from = 225, to = 240, spell = 18402, crafts = 24,
-      note = "From the Artisan trainers. You need 244 Bolts of Runecloth by 265 - they give no points, so make them all now" },
-    { from = 240, to = 265, spell = 18417, crafts = 43, note = "Pattern from Qia, Winterspring" },
-    { from = 265, to = 300, spell = 18449, when = { a265 = "shoulders" },
-      note = "World drop pattern. The guide hasn't settled 265-300 yet - crafts are an estimate" },
-    { from = 265, to = 300, spell = 18450, when = { a265 = "turban" },
-      note = "World drop pattern. The guide hasn't settled 265-300 yet - crafts are an estimate" },
+      note = "Learn Artisan first - no skill points above 225 until you do" },
+    { kind = "guide", optional = true, from = 230, to = 240, recipes = { 18560 }, title = "Learn Mooncloth",
+      text = "At 230 you can learn Mooncloth: a 4 day cooldown, and many high level recipes need it, so start "
+        .. "it early. Pattern: Mooncloth is sold by Qia in Winterspring, who also sells the Runecloth Gloves "
+        .. "pattern. You make Mooncloth at a Moonwell." },
+    { from = 240, to = 250, spell = 18417, crafts = 11, when = { a240 = "gloves" },
+      note = "Pattern from Qia, Winterspring - binds when picked up" },
+    { from = 240, to = 250, spell = 18420, crafts = 11, when = { a240 = "cloak" },
+      note = "Pattern: Brightcloth Cloak from the AH, if it's cheap" },
+    { from = 250, to = 280, spell = 1257487, crafts = 39, when = { a240 = { "gloves", "cloak" } },
+      note = "Pattern from Pexmit, Mount Hyjal (hard to find, binds when picked up){H:, or the reward for "
+        .. "Threading a Solution from Kal'tinzan in Elderwild, Mount Hyjal - level 54, 6 Bolt of Runecloth, "
+        .. "after Final Death and Blight No More}" },
+    { from = 240, to = 260, spell = 18417, crafts = 19, when = { a240 = "shoulders" },
+      note = "Pattern from Qia, Winterspring - binds when picked up" },
+    { from = 260, to = 280, spell = 18449, crafts = 21, when = { a240 = "shoulders" },
+      note = "Pattern: Runecloth Shoulders from the AH (world drop)" },
+    { from = 280, to = 300, spell = 18449, crafts = 58, when = { a280 = "shoulders" },
+      note = "World drop pattern, on the AH. Better than the Cuffs here: far more likely to give a point" },
+    { from = 280, to = 300, spell = 18450, crafts = 58, when = { a280 = "turban" },
+      note = "Rare world drop pattern - grab it if you see it on the AH" },
   },
 })

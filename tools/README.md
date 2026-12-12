@@ -19,7 +19,7 @@ The endgametools pages also carry paragraphs that aren't stats ("Taught by profe
 
 Every profession is built the same way: Leatherworking, Blacksmithing, Tailoring, Alchemy, Enchanting, Engineering, Cooking and First Aid. Use the profession name as shown in-game, e.g. `"First Aid"`; the TrainerSpells file name drops the space. The script fills a few gaps in the sources itself through its `OVERRIDES` table, such as Mithril Headed Trout's item ID.
 
-The routes (`Data/<Profession>Route.lua`) are entered by hand from the wow-professions.com Forever guides, `https://www.wow-professions.com/forever/<prof>-leveling-guide`. As of Oct 2026, Leatherworking, Blacksmithing and Tailoring stop at 225, and most 225-300 sections are the guides' untested Classic routes.
+The routes (`Data/<Profession>Route.lua`) are entered by hand from the wow-professions.com Forever guides, `https://www.wow-professions.com/forever/<prof>-leveling-guide`. As of 12 Dec 2026 every guide is the live Forever guide, 1-300, including Mining, Herbalism and Skinning. Counts are for players without the Working Overtime perk, as the guides give them.
 
 ## Guide updates
 

@@ -1,12 +1,12 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Alchemy guide
--- (https://www.wow-professions.com/forever/alchemy-leveling-guide, beta data, as of 12 Nov 2026).
--- 225-300 is the guide's untested Classic route with the healing potions removed (they moved
--- to First Aid in Forever).
+-- (https://www.wow-professions.com/forever/alchemy-leveling-guide, live data, as of 12 Dec 2026).
+-- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
+-- 225-240 can also be levelled with a transmute (1 hour cooldown, one point each) - a choice.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
 CR.RegisterRoute("Alchemy", {
-  source = "wow-professions.com (Forever beta)",
+  source = "wow-professions.com (Forever)",
   routeEnd = 300,
   maxSkill = 300,
 
@@ -14,11 +14,14 @@ CR.RegisterRoute("Alchemy", {
     { name = "Apprentice", cap = 75,  skill = 0,   level = 0 },
     { name = "Journeyman", cap = 150, skill = 50,  level = 10,
       where = "{H:Yelmak (Orgrimmar), Doctor Marsh (Undercity) or Bena Winterhoof (Thunder Bluff)}"
-        .. "{A:Lilyssia Nightbreeze (Stormwind), Tally Berryfizz (Ironforge) or Sylvanna Forestmoon (Darnassus)}" },
+        .. "{A:Lilyssia Nightbreeze (Stormwind), Tally Berryfizz (Ironforge) or Sylvanna Forestmoon (Darnassus)}"
+        .. " (5 silver)" },
     { name = "Expert",     cap = 225, skill = 125, level = 20,
-      where = "{H:Doctor Herbert Halsey, Undercity}{A:Ainethil, Darnassus} (50 silver)" },
+      where = "{H:Doctor Herbert Halsey, Undercity}{A:Ainethil, Darnassus} or Master Mycologist Shurome, Felwood "
+        .. "(50 silver). Shurome teaches Artisan too, so at level 35 you can level 150-300 next to him" },
     { name = "Artisan",    cap = 300, skill = 200, level = 35,
-      where = "{H:Rogvar, Stonard, Swamp of Sorrows}{A:Kylanna Windwhisper, Feathermoon Stronghold, Feralas}" },
+      where = "{H:Rogvar, Stonard, Swamp of Sorrows}{A:Kylanna Windwhisper, Feathermoon Stronghold, Feralas}"
+        .. " or Master Mycologist Shurome, Felwood (5 gold)" },
   },
 
   commonMats = {
@@ -28,52 +31,72 @@ CR.RegisterRoute("Alchemy", {
   },
 
   choices = {
-    { key = "a1", label = "1-10", options = {
-      { key = "arcane", label = "Minor Arcane Elixir (Peacebloom)" },
-      { key = "force", label = "Elixir of Minor Force (Silverleaf)" },
+    { key = "a70", label = "70-90", options = {
+      { key = "fortitude", label = "Elixir of Minor Fortitude" },
+      { key = "rage", label = "Rage Potion (limited-supply recipe, fewer crafts)" },
     }},
-    { key = "a130", label = "130-165", options = {
-      { key = "fireoil", label = "Fire Oil, then Elixir of Fire Power" },
-      { key = "mana", label = "Lesser Mana Potions (if Firefin Snapper is scarce)" },
-    }},
-    { key = "a275", label = "275-290", options = {
-      { key = "supmana", label = "Superior Mana Potion" },
-      { key = "grdefense", label = "Elixir of Greater Defense" },
-      { key = "shadow", label = "Elixir of Shadow Power" },
+    { key = "a225", label = "225-240", options = {
+      { key = "potions", label = "Nature Protection Potion, then Elixir of Greater Intellect" },
+      { key = "irongold", label = "Transmute: Iron to Gold (1 hour cooldown)" },
+      { key = "truesilver", label = "Transmute: Mithril to Truesilver (1 hour cooldown)" },
     }},
   },
 
   steps = {
-    { kind = "guide", from = 1, to = 10,
+    { kind = "guide", from = 1, to = 11,
       text = "Empty Vials are sold by Alchemy Supply and Trade Supply vendors near most trainers"
         .. "{H: - in Undercity the closest is Algernon}{A: - in Dolanaar it's Narret Shadowgrove}." },
-    { from = 1,   to = 10,  spell = 1245246, crafts = 9,  when = { a1 = "arcane" } },
-    { from = 1,   to = 10,  spell = 1245250, crafts = 9,  when = { a1 = "force" } },
-    { from = 10,  to = 55,  spell = 7183,    crafts = 45 },
-    { from = 55,  to = 65,  spell = 2331,    crafts = 10 },
-    { from = 65,  to = 90,  spell = 2334,    crafts = 27, note = "Yellow from 80" },
-    { from = 90,  to = 120, spell = 3171,    crafts = 30, note = "Keep them if you level Tailoring" },
+    { from = 1,   to = 11,  spell = 1245250, crafts = 10 },
+    { from = 11,  to = 56,  spell = 7183,    crafts = 45 },
+    { from = 56,  to = 70,  spell = 2331,    crafts = 15 },
+    { from = 70,  to = 90,  spell = 2334,    crafts = 23, when = { a70 = "fortitude" },
+      note = "Learn Journeyman first - no skill points above 75 until you do" },
+    { from = 70,  to = 90,  spell = 6617,    crafts = 20, when = { a70 = "rage" },
+      note = "Learn Journeyman first - no skill points above 75 until you do. Recipe from {H:Hagrus (Orgrimmar) "
+        .. "or }Ranik (Ratchet){A: or Xandar Goodbeard (Loch Modan)} - limited supply, else the AH" },
+    { from = 90,  to = 120, spell = 3171,    crafts = 30 },
     { from = 120, to = 130, spell = 3173,    crafts = 10 },
-    { from = 130, to = 150, spell = 7837,    crafts = 20, when = { a130 = "fireoil" },
-      note = "Makes 2 each - keep 30 for Fire Power" },
-    { from = 150, to = 165, spell = 7845,    crafts = 15, when = { a130 = "fireoil" } },
-    { from = 130, to = 150, spell = 3173,    crafts = 20, when = { a130 = "mana" } },
-    { from = 150, to = 165, spell = 3173,    crafts = 22, when = { a130 = "mana" } },
-    { from = 165, to = 195, spell = 3452,    crafts = 36 },
+    { from = 130, to = 150, spell = 7837,    crafts = 20,
+      note = "Makes 2 each - keep 32 for Elixir of Fire Power. Lesser Mana Potions work until 145, but Fire Oil "
+        .. "costs less" },
+    { from = 150, to = 166, spell = 7845,    crafts = 16 },
+    { from = 166, to = 195, spell = 3452,    crafts = 35,
+      note = "Taught by the Expert trainers, not the Journeyman ones" },
+    { kind = "guide", optional = true, from = 195, to = 225, recipes = { 7259 }, has = { { 9303, 1 }, { 12958, 1 } },
+      title = "Recipes from Alchemist Pestlezugg",
+      text = "If you're level 35, buy these from Alchemist Pestlezugg in Gadgetzan, Tanaris: Recipe: Nature "
+        .. "Protection Potion (bind on pickup, for 195-225), Recipe: Philosopher's Stone (you need the stone for "
+        .. "every transmute) and Recipe: Transmute Arcanite (learn it at 275 - an Arcanite Bar is worth a lot more "
+        .. "than its materials, 47 hour cooldown). Below level 35, buy the potion recipe from Glyx Brewright in "
+        .. "Booty Bay and the other two once you're 35." },
     { from = 195, to = 225, spell = 7259,    crafts = 36,
-      note = "Recipe (bind on pickup - buy it on this character): Bronk / Logannas (Feralas), Glyx Brewright "
-        .. "(Stranglethorn), Alchemist Pestlezugg (Tanaris)" },
-    { from = 225, to = 230, spell = 7259,    crafts = 12, note = "Untested in Forever (Classic route)" },
-    { from = 230, to = 265, spell = 11465,   crafts = 41 },
-    { from = 265, to = 275, spell = 17553,   crafts = 10,
-      note = "Recipe from {H:Algernon, Undercity}{A:Ulthir, Darnassus}" },
-    { from = 275, to = 290, spell = 17553,   crafts = 20, when = { a275 = "supmana" } },
-    { from = 275, to = 290, spell = 17554,   crafts = 17, when = { a275 = "grdefense" },
-      note = "Recipe from {H:Kor'geld, Orgrimmar}{A:Soolie Berryfizz, Ironforge}" },
-    { from = 275, to = 290, spell = 11476,   crafts = 27, when = { a275 = "shadow" },
-      note = "Recipe from {H:Algernon, Undercity}{A:Maria Lumere, Stormwind}" },
-    { from = 290, to = 300, spell = 1251740, crafts = 17,
-      note = "Merchant's Favor recipe from {H:Apothecary Durelle, outside the Crossroads}{A:Nina Surefire, "
-        .. "Three Corners, Redridge} - the guide's 290-300 route isn't final yet" },
+      note = "Recipe (bind on pickup - buy it on this character): Alchemist Pestlezugg (Tanaris), Glyx Brewright "
+        .. "(Booty Bay), {A:Logannas (Feathermoon Stronghold, Feralas)}{H:Bronk (Camp Mojache, Feralas)}" },
+
+    -- Artisan
+    { kind = "guide", optional = true, from = 225, to = 240, recipes = { 11459 }, has = { { 9149, 1 } },
+      title = "Make a Philosopher's Stone",
+      text = "Make it now or later - it has to be in your bags for every transmute: 4 Iron Bar, 1 Black Vitriol, "
+        .. "4 Purple Lotus and 4 Firebloom. Recipe: Philosopher's Stone is sold by Alchemist Pestlezugg in Tanaris." },
+    { from = 225, to = 235, spell = 7259,    crafts = 31, when = { a225 = "potions" },
+      note = "Learn Artisan first - no skill points above 225 until you do. Green for the last 5 points" },
+    { from = 235, to = 240, spell = 11465,   crafts = 5,  when = { a225 = "potions" },
+      note = "Taught by the Artisan trainers, not the Expert ones - they teach every recipe up to 265" },
+    { from = 225, to = 240, spell = 11479,   crafts = 15, when = { a225 = "irongold" },
+      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). Needs the Philosopher's Stone. It "
+        .. "doesn't share its cooldown with Mithril to Truesilver - make one of each every hour if you have both" },
+    { from = 225, to = 240, spell = 11480,   crafts = 15, when = { a225 = "truesilver" },
+      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). Needs the Philosopher's Stone. It "
+        .. "doesn't share its cooldown with Iron to Gold - make one of each every hour if you have both" },
+    { from = 240, to = 250, spell = 11467,   crafts = 10 },
+    { from = 250, to = 260, spell = 17551,   crafts = 47, note = "Makes 2 each - keep them all, you need 88 at 265" },
+    { from = 260, to = 265, spell = 11467,   crafts = 9 },
+    { from = 265, to = 300, spell = 17554,   crafts = 44,
+      note = "Recipe: Elixir of Superior Defense teaches it - from {H:Kor'geld, Orgrimmar}{A:Soolie Berryfizz, "
+        .. "Ironforge}. Yellow from 280 - you might need a few more" },
+    { kind = "guide", optional = true, from = 275, to = 300, recipes = { 17187 },
+      title = "Learn Transmute: Arcanite",
+      text = "If you bought Recipe: Transmute Arcanite from Alchemist Pestlezugg in Tanaris, learn it now. Not "
+        .. "needed for leveling." },
   },
 })

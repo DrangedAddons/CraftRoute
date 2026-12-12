@@ -1016,6 +1016,11 @@ function CR.StepTask(st, profName)
   -- quest items handed in are gone - they show ticked.
   local rprofName = (CR.Route(profName) or {}).recipeProf or profName
   local recipeItems = (CR.Route(profName) or {}).recipeItems
+  -- an optional step (a recommendation, not leveling): its lines tick but don't hold the route;
+  -- it clears once your skill passes the step, or by hand
+  local function Obj(ok, label)
+    if st.optional then table.insert(t.checks, Check(ok, label .. Aside("optional"))) else Prep(ok, label) end
+  end
   local function Objectives(trainedNow)
     local cost = 0
     for _, list in ipairs({ st.items or {}, st.has or {} }) do
@@ -1027,7 +1032,7 @@ function CR.StepTask(st, profName)
         else
           local count = string.format("%d/%d", math.min(have, it[2]), it[2])
           if have < it[2] and total > have then count = count .. ", more in bank / alts" end
-          Prep(have >= it[2], name .. Aside(count))
+          Obj(have >= it[2], name .. Aside(count))
           -- where to get it (a fishing spot): the line gets its own Pin (its tooltip names the spot)
           local spot = it[3]
           -- no spot: the line gets Vendor / Buy (the card shows it when a vendor sells it)
@@ -1046,7 +1051,7 @@ function CR.StepTask(st, profName)
       local pr = CR.professions[rprofName]
       local r = pr and pr.recipes[spell]
       local known = KnowsRecipe(rprofName, spell)
-      Prep(known == true, (RECIPE_WORD[rprofName] or "Recipe") .. ": " .. (r and r.name or ("recipe " .. spell))
+      Obj(known == true, (RECIPE_WORD[rprofName] or "Recipe") .. ": " .. (r and r.name or ("recipe " .. spell))
         .. (known == nil and Aside("open " .. rprofName .. " to check") or ""))
       -- Pin to its nearest seller, Vendor / Buy for its recipe item
       if r and known ~= true then
@@ -1247,7 +1252,7 @@ function CR.StepTask(st, profName)
       if not st.quest and not st.book then t.train = { skill = skillName, rank = RANK_NAMES[RankOfCap(st.trainCap)] } end
     end
     -- a tip with nothing to check and nobody to visit stays a note in the list - no stop
-    if #conds == 0 and #t.places == 0 then return Finish(nil) end
+    if #conds == 0 and #t.places == 0 and not st.optional then return Finish(nil) end
     -- nothing the game can check: you're past it once your skill has moved beyond the step
     if #conds == 0 and st.to and st.to > (st.from or 0) and cur >= st.to then table.insert(conds, true) end
   end

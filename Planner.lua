@@ -492,7 +492,8 @@ local function ClipStep(route, rprof, st, index, profName, cur, goal)
                 -- for the task cards (Tasks.lua)
                 trainCap = st.trainCap, learnStep = st.learnStep, book = st.book, quest = st.quest, questNpc = st.questNpc,
                 chosen = st.when ~= nil, ownSkill = st.skill, nearTrainer = st.nearTrainer, recipes = st.recipes, has = st.has, learns = st.learns, books = st.books, gather = st.gather, spec = st.spec, specPart = st.specPart,
-                nodes = st.nodes, learnsRecipe = st.learnsRecipe, questName = st.questName, need = st.need }
+                nodes = st.nodes, learnsRecipe = st.learnsRecipe, questName = st.questName, need = st.need,
+                optional = st.optional }
   if out.kind == "craft" then
     local r = rprof.recipes[st.spell]
     if not r then return nil end

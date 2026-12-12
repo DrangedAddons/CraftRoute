@@ -1,5 +1,10 @@
 # CraftRoute changelog
 
+## 1.32.0
+- Every route is updated to the wow-professions.com guides as of 12 Dec 2026. That covers all thirteen: Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring, First Aid, Cooking, Fishing, Fishing + Cooking, Mining, Herbalism and Skinning. The guides were rewritten for live servers: new step ranges, craft counts and recipe choices, and 225-300 is no longer the untested Classic route. Counts are for players without the Working Overtime perk, as the guides give them. Some choices were renamed or removed, so a route may come back on its default option.
+- Recipe data is rebuilt from fresh recipe pages and TrainerSpells 1.2.17. That's 191 recipes with new reagent amounts (Forever's patch changes, now on the site; for example, Thorium armour needs fewer bars) and 160 new learn skills.
+- Optional route steps: recommendations the guide makes outside leveling show their lines as "(optional)" and don't hold up the route. That's Philosopher's Stone, Transmute: Arcanite, Alchemist Pestlezugg's recipes, and Mooncloth. They clear once your skill passes them, or by hand.
+
 ## 1.31.0
 - Filter list: a gold "Trade" row pinned at the top while a trade window is open on Enchanting, naming the item in the "Will not be traded" slot. Untick it to look around (same as X), tick it again to bring the trade filter back, starting over at the first ready enchant. The other player doesn't need to re-add their item or restart the trade. Greyed out while the slot is empty.
 

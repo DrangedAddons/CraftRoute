@@ -1,5 +1,5 @@
 -- Fishing route transcribed from wow-professions.com's WoW Forever Fishing guide
--- (https://www.wow-professions.com/forever/fishing-leveling-guide, beta data, Oct 2026).
+-- (https://www.wow-professions.com/forever/fishing-leveling-guide, live data, as of 12 Dec 2026).
 -- Fishing has no recipes: every step is an instruction ("guide" step). items = things to buy.
 -- "Fish in one of these places" bands are choices, so you pick the spot that suits you.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
@@ -51,7 +51,7 @@ Places("start", "1-75: fish in one starting zone", 1, 75, {
 
 table.insert(steps, { kind = "guide", from = 75, to = 150,
   title = "Nightcrawlers, if fish get away",
-      text = "If fish keep getting away, buy Nightcrawlers (need Fishing 50) from a Fishing Supply vendor." })
+      text = "If fish keep getting away, buy Nightcrawlers from a Fishing Supply vendor." })
 Places("mid", "75-150: fish in one of these", 75, 150, {
   { "orgrimmar", "Orgrimmar", "Fish in Orgrimmar until 150.", "Horde" },
   { "undercity", "Undercity", "Fish in Undercity until 150.", "Horde" },
@@ -95,7 +95,7 @@ Places("artisan", "225-300: fish in one of these", 225, 300, {
 
 CR.RegisterRoute("Fishing", {
   label = "Fishing only",
-  source = "wow-professions.com (Forever beta)",
+  source = "wow-professions.com (Forever guide)",
   routeEnd = 300,
   maxSkill = 300,
   noAutoFill = true,
@@ -110,8 +110,10 @@ CR.RegisterRoute("Fishing", {
     { name = "Artisan", cap = 300, skill = 225, level = 35, quest = "Nat Pagle, Angler Extreme", questNpc = "Nat Pagle",
       has = CR.NAT_PAGLE_FISH,
       text = "Quest 'Nat Pagle, Angler Extreme' from Nat Pagle, Tidefury Cove, Dustwallow Marsh (level 35, "
-        .. "skill 225). Catch Feralas Ahi (Feralas, use Bright Baubles), Misty Reed Mahi Mahi (Swamp of "
-        .. "Sorrows), Sar'theris Striker (Desolace) and Savage Coast Blue Sailfin (Stranglethorn Vale)." },
+        .. "skill 225). Catch Savage Coast Blue Sailfin (anywhere on the Stranglethorn west coast), Sar'theris "
+        .. "Striker (Desolace coast - the water around the tower on the northern coast works too), Misty Reed "
+        .. "Mahi Mahi (Misty Reed Strand, east coast of Swamp of Sorrows) and Feralas Ahi (Verdantis River, "
+        .. "just west of the main-road bridge, with Bright Baubles on). Only Trout and Catfish? Move spots." },
   },
 
   choices = choices,

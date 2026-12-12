@@ -1,9 +1,11 @@
 -- Mining route from wow-professions.com's Forever Mining guide
--- (https://www.wow-professions.com/forever/mining-leveling-guide). From 125 the guide follows the
--- Classic routes (the beta capped at 30), so those bands may change once it's revised.
--- 1-120 is a choice: smelt bought ore (Copper, Tin, Bronze, Silver - crafts, from MiningRecipes.lua)
--- or mine. Each mining band's zones are a choice too, so you pick the one that suits you; the
--- 1-65 zones only apply when you mine, and the 65-125 zones start at 120 after smelting.
+-- (https://www.wow-professions.com/forever/mining-leveling-guide, as of 12 Dec 2026 - the live
+-- Forever guide, no longer the beta one).
+-- 1-175 is a choice: smelt bought ore (crafts, from MiningRecipes.lua) or mine. Smelting covers
+-- Copper, Tin, Bronze and Silver to 120, Iron 125-138 and Gold 155-175; it still mines 120-125 and
+-- 138-155, as no smelting recipe gives points from 140 to 155. Each mining band's zones are a choice
+-- too, so you pick the one that suits you; the 1-65 zones only apply when you mine, and the smelting
+-- path uses the 65-125 zones from 120 and the 125-175 zones from 138 to 155.
 local _, CR = ...
 
 local PICK = 2901
@@ -38,31 +40,33 @@ local KEEP_DARK_IRON = " Keep 20 Gold Bars, 10 Truesilver Bars and 2 Star Rubies
 -- One choice whose options are zones; each option becomes a gathering step over [from, to]. The
 -- band's advice, if any, goes in every zone's step - not a step of its own, which would only be a
 -- line to read with nothing to do. `also` adds more conditions to every step (the 1-65 zones are
--- only for mining); `starts` gives a different start per method ({ smelt = 120 }: after smelting
--- the 65-125 zones pick up at 120) - one step per method, only the picked one is planned.
+-- only for mining); `starts` gives each method its own range and advice ({ smelt = { 120, 125, text } }:
+-- after smelting the 65-125 zones pick up at 120) - one step per method, only the picked one is
+-- planned. "{to}" in a zone's text becomes its step's end.
 local function Zones(key, label, from, to, zones, advice, also, starts)
   local c = { key = key, label = label, options = {} }
   for _, z in ipairs(zones) do
     table.insert(c.options, { key = z[1], label = z[2], faction = z[4] })
-    local text = advice and (z[3] .. " " .. advice) or z[3]
-    local function Add(f, when)
-      table.insert(steps, { kind = "guide", from = f, to = to, when = when, faction = z[4], gather = true,
+    local function Add(f, t, when, adv)
+      local text = z[3]:gsub("{to}", tostring(t))
+      if adv then text = text .. " " .. adv end
+      table.insert(steps, { kind = "guide", from = f, to = t, when = when, faction = z[4], gather = true,
                             title = "Mine in " .. z[2], nodes = NODES[key], text = text })
     end
     if starts then
-      for method, f in pairs(starts) do Add(f, { [key] = z[1], method = method }) end
+      for method, r in pairs(starts) do Add(r[1], r[2], { [key] = z[1], method = method }, r[3] or advice) end
     else
       local when = { [key] = z[1] }
       for k, v in pairs(also or {}) do when[k] = v end
-      Add(from, when)
+      Add(from, to, when, advice)
     end
   end
   table.insert(choices, c)
 end
 
--- 1-120: mine, or smelt bought ore. (Mine first, the default: smelting is only quicker with the
+-- 1-175: mine, or smelt bought ore. (Mine first, the default: smelting is only quicker with the
 -- gold for the ore.)
-table.insert(choices, { key = "method", label = "1-120: mine, or smelt bought ore", options = {
+table.insert(choices, { key = "method", label = "1-175: mine, or smelt bought ore", options = {
   { key = "mine", label = "Mine" },
   { key = "smelt", label = "Smelt bought ore" },
 } })
@@ -73,13 +77,17 @@ table.insert(steps, { kind = "guide", from = 1, to = 65, items = { { PICK, 1 } }
     .. "be in your bags, not equipped." })
 
 -- smelting: the guide's counts (Copper Bars kept for the Bronze, all the Tin Bars go into it)
-table.insert(steps, { from = 1, to = 65, spell = 2657, crafts = 130, when = { method = "smelt" },
+table.insert(steps, { from = 1, to = 65, spell = 2657, crafts = 140, when = { method = "smelt" },
   note = "Keep 70 Copper Bars for the Bronze" })
 table.insert(steps, { from = 65, to = 75, spell = 3304, crafts = 70, when = { method = "smelt" },
   note = "Make all 70 - every Tin Bar goes into Bronze" })
 table.insert(steps, { from = 75, to = 105, spell = 2659, crafts = 70, when = { method = "smelt" } })
-table.insert(steps, { from = 105, to = 120, spell = 2658, crafts = 40, when = { method = "smelt" },
+table.insert(steps, { from = 105, to = 120, spell = 2658, crafts = 43, when = { method = "smelt" },
   note = "Check the Silver Ore price first - this part can get expensive" })
+-- (120-125 and 138-155 are mined: the 65-125 and 125-175 zones below)
+table.insert(steps, { from = 125, to = 138, spell = 3307, crafts = 20, when = { method = "smelt" } })
+table.insert(steps, { from = 155, to = 175, spell = 3308, crafts = 25, when = { method = "smelt" },
+  note = "You'll probably reach about 177 - on to Mithril right away" })
 
 Zones("copper", "1-65: Copper - one starting zone", 1, 65, {
   { "durotar", "Durotar", "Mine Copper in Durotar until 65. One or two laps get you there; Razor Hill has a "
@@ -101,6 +109,8 @@ Zones("copper", "1-65: Copper - one starting zone", 1, 65, {
     .. "respawn very fast. Shen'dar Village has a forge for smelting the ore after a lap." },
 }, nil, { method = "mine" })
 
+local TIN_VEINS = "You can mine Tin Veins from 65 and Silver Veins from 75. Iron Deposits need 125 - with +5 "
+  .. "Mining from a bonus (gloves enchant, Goblin Mining Helmet) you can mine them from 120."
 Zones("tin", "65-125: Copper, Tin and Silver", 65, 125, {
   { "wetlands", "Wetlands", "Mine in the Wetlands cave until 125 - full of Tin and Incendicite Mineral Veins "
     .. "with a very fast respawn. Its mobs are around level 20 and respawn fast, so outlevel them well.",
@@ -116,17 +126,29 @@ Zones("tin", "65-125: Copper, Tin and Silver", 65, 125, {
   { "ashenvale", "Ashenvale", "Mine in Ashenvale until 125 - an easy route to follow, often busy." },
   { "stonetalon", "Stonetalon Mountains", "Mine in the Stonetalon Mountains until 125 - quiet, though an Iron "
     .. "Deposit sometimes spawns where a Tin Vein would." },
-}, "Tin Veins need 65 and Silver Veins 75. Iron Deposits need 125 - with +5 Mining from a bonus (gloves "
-  .. "enchant, Goblin Mining Helmet) you can mine them from 120.", nil, { mine = 65, smelt = 120 })
+}, nil, nil, {
+  mine = { 65, 125, "Smelt any Copper and Tin Ore you have into Bronze Bars before you head out - Bronze "
+    .. "stops giving points around 105. " .. TIN_VEINS },
+  smelt = { 120, 125, "Smelt Silver rarely gives a point after 120, so these 5 points could take around 60 "
+    .. "more Silver Ore - or keep smelting if you have the gold. " .. TIN_VEINS },
+})
 
+local IRON_VEINS = "Iron Deposits need 125 and Gold Veins 155."
 Zones("iron", "125-175: Iron and Gold", 125, 175, {
-  { "arathi", "Arathi Highlands", "Mine in the Arathi Highlands until 175. Go to the back of each of its 4 "
+  { "riverglades", "Riverglades", "Mine in the Riverglades until {to} - it's full of Iron Deposits. Best with a "
+    .. "higher-level character or a mount." },
+  { "arathi", "Arathi Highlands", "Mine in the Arathi Highlands until {to}. Go to the back of each of its 4 "
     .. "caves - not every vein shows from the entrance. Low levels: skip the caves, and Alliance go south of "
     .. "Hammerfall." },
-  { "needles", "Thousand Needles", "Mine in Thousand Needles until 175 - the safest route around level 30." },
-  { "desolace", "Desolace", "Mine in Desolace until 175." },
-}, "Iron Deposits need 125 and Gold Veins 155. Smelt Iron gives points to about 135, and Smelt Gold one per "
-  .. "bar from 155 to 170 - about 22 Gold Ore takes you to 175." .. KEEP_DARK_IRON)
+  { "needles", "Thousand Needles", "Mine in Thousand Needles until {to} - the safest route around level 30." },
+  { "desolace", "Desolace", "Mine in Desolace until {to}." },
+}, nil, nil, {
+  mine = { 125, 175, IRON_VEINS .. " Optional, with the gold: smelt about 20 Iron Ore before you head out (to "
+    .. "about 138), and at 155 learn Smelt Gold from your trainer - a point every time until 170, so 25 Gold "
+    .. "Ore takes you to about 177. Check the ore and bar prices first." .. KEEP_DARK_IRON },
+  smelt = { 138, 155, IRON_VEINS .. " No smelting recipe gives points from 140 to 155, so mine Iron Deposits "
+    .. "until 155, then smelt Gold." .. KEEP_DARK_IRON },
+})
 
 Zones("mithril", "175-245: Mithril and Truesilver", 175, 245, {
   { "hinterlands", "The Hinterlands", "Mine in The Hinterlands until 245. Low levels: skip the area with level "
@@ -169,8 +191,14 @@ Zones("richthorium", "275-300: Thorium and Rich Thorium", 275, 300, {
   { "ungoro2", "Un'Goro Crater", "Mine in Un'Goro Crater until 300." },
   { "epl", "Eastern Plaguelands", "Mine in the Eastern Plaguelands until 300. Part of the route has level "
     .. "57-58 elites - skip it with weak gear unless you have stealth." },
-  { "winterspring", "Winterspring", "Mine in Winterspring until 300. The cave is clearable for most classes; "
-    .. "the gorge has elite patrols, so it's hard to farm without dying." },
+  { "winterspring", "Winterspring", "Mine in Winterspring until 300. The cave is clearable for most classes, "
+    .. "or at least its first part without pulling aggro; the gorge has elite patrols, but you can usually "
+    .. "pass most of them (sometimes you have to kill 1 or 2)." },
+  { "darkwhisper", "Darkwhisper Gorge", "Mine in Darkwhisper Gorge, Winterspring, until 300. It's full of "
+    .. "elites, so it's hard to farm without pulling a bunch of them - Hunters can Feign Death and farm it "
+    .. "almost like a normal route. Other classes can do the repeatable Shroud of the Winter Wilds quest in "
+    .. "Everlook first (about 10 minutes, no blue question mark): its 3 Potions of Winterspring Shrouding "
+    .. "cut your aggro range to almost melee range, though the narrow cave passages can still pull." },
   { "steppes", "Burning Steppes", "Mine in the Burning Steppes until 300. Its two caves have level 50 mobs - "
     .. "low levels may want to skip them." },
 }, "Rich Thorium Veins need 275.")

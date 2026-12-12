@@ -1,7 +1,8 @@
 -- Skinning route from wow-professions.com's Forever Skinning guide
--- (https://www.wow-professions.com/forever/skinning-leveling-guide, beta data, as of 30 Oct 2026).
--- Every step is an instruction ("guide" step): the knife, then skinning by zone. 1-75 and 75-150 are
--- one place per faction; 150-225 is a pick-one choice. Training comes from the tiers.
+-- (https://www.wow-professions.com/forever/skinning-leveling-guide, as of 12 Dec 2026 - the live
+-- Forever guide, no longer the beta one). Every step is an instruction ("guide" step): the knife,
+-- then skinning by zone. 1-75 and 75-150 are one place per faction; 150-225 is a pick-one choice;
+-- 225-250 is Feralas and 250-300 Un'Goro Crater. Training comes from the tiers.
 -- What you can skin: up to level 10 anything, levels 11-19 need (level - 10) * 10, from 20 level * 5.
 local _, CR = ...
 
@@ -18,9 +19,10 @@ local function Need(level)
 end
 -- The mobs a step is after, each with the skill its lowest level needs - the step's card lists them,
 -- green when you can skin them and red when you can't yet.
+-- { name, level } - or { name, skill = N } where the guide gives the skill itself.
 local function Mobs(...)
   local out = {}
-  for _, m in ipairs({ ... }) do table.insert(out, { name = m[1], skill = Need(m[2]) }) end
+  for _, m in ipairs({ ... }) do table.insert(out, { name = m[1], skill = m.skill or Need(m[2]) }) end
   table.sort(out, function(a, b) return a.skill < b.skill end)
   return { label = "Mobs to skin", list = out }
 end
@@ -52,11 +54,11 @@ Zone(75, 150, "Skin in The Barrens",
     .. "Skin the level 16-17 ones until 80, then the level 18 ones too. The last 10 points are green, but the "
     .. "respawn is fast.",
   Mobs({ "Sunscale Scytheclaw", 16 }, { "Zhevra Charger", 16 }, { "Ornery Plainstrider", 16 }), H)
-Zone(75, 125, "Skin in Loch Modan",
-  "Skin in Loch Modan until about 125 (mob level 16-17) - pull the Loch Crocolisks on the shore too. Then "
-    .. "head north to the Wetlands, on the way to Hillsbrad.",
+Zone(75, 130, "Skin in Loch Modan",
+  "Skin in Loch Modan until 130 (mob level 16-17) - pull the Loch Crocolisks on the shore too. Stay until "
+    .. "130: you can't skin most of the Wetlands raptors before that.",
   Mobs({ "Elder Mountain Boar", 16 }, { "Black Bear Patriarch", 16 }, { "Loch Crocolisk", 16 }), A)
-Zone(125, 150, "Skin in the Wetlands",
+Zone(130, 150, "Skin in the Wetlands",
   "Skin the raptors at Whelgar's Excavation Site in the Wetlands until 150 (mob level 25-27) - there are "
     .. "always a few there.",
   Mobs({ "Mottled Scytheclaw", 25 }, { "Mottled Razormaw", 25 }), A)
@@ -65,26 +67,42 @@ Zone(125, 150, "Skin in the Wetlands",
 table.insert(choices, { key = "expert", label = "150-225: one of these", options = {
   { key = "hillsbrad", label = "Hillsbrad Foothills" },
   { key = "duskwood", label = "Duskwood" },
+  { key = "needles", label = "Thousand Needles" },
 } })
-Zone(150, 225, "Skin in the Foothill Caverns",
-  "Skin the yetis in the Foothill Caverns, Hillsbrad Foothills, on the border of Alterac Mountains, until 225 "
-    .. "(mob level 30-32). They respawn so fast you can stay inside the cave. Horde get there from Tarren "
-    .. "Mill, Alliance from Southshore.",
+Zone(150, 160, "Skin in front of the Foothill Caverns",
+  "Skin the bears and mountain lions in front of the yeti cave in Hillsbrad Foothills until 160 (mob level "
+    .. "22-24). At 150 you can only skin the level 30 Cave Yetis inside.",
+  Mobs({ "Vicious Gray Bear", 22 }, { "Starving Mountain Lion", 22 }), nil, { expert = "hillsbrad" })
+Zone(160, 225, "Skin in the Foothill Caverns",
+  "Skin the yetis in the Foothill Caverns, Hillsbrad Foothills, until 225 (mob level 30-32). They respawn so "
+    .. "fast you can stay inside the cave the whole time.",
   Mobs({ "Cave Yeti", 30 }, { "Ferocious Yeti", 30 }), nil, { expert = "hillsbrad" })
 Zone(150, 225, "Skin at the Rotting Orchard",
   "Skin the worgen in Duskwood until 225 (mob level 26-29): clear Roland's Doom, outside and in the cave, then "
     .. "go to the Rotting Orchard while they respawn. Horde can get there from Grom'gol.",
   Mobs({ "Nightbane Worgen", 26 }, { "Nightbane Shadow Weaver", 26 }, { "Nightbane Dark Runner", 26 }), nil,
   { expert = "duskwood" })
+Zone(150, 225, "Skin in Thousand Needles",
+  "Skin the wyverns in the west of Thousand Needles until 225 (mob level 28-31). They're spread out, but "
+    .. "there are always a few around, so you won't wait for respawns. Most are level 28-29; the few level "
+    .. "31 Highperch Patriarchs you can skin from 155.",
+  Mobs({ "Highperch Wyvern", 28 }, { "Highperch Consort", 28 }, { "Highperch Patriarch", 30 }), nil,
+  { expert = "needles" })
 
 -- 225-300
-Zone(225, 280, "Skin in Feralas",
-  "Skin the yetis in the cave at Feral Scar Vale, south Feralas, until 280 (mob level 43-46). Horde get there "
-    .. "from Camp Mojache, Alliance from Feathermoon Stronghold.",
-  Mobs({ "Feral Scar Yeti", 43 }, { "Enraged Feral Scar", 43 }, { "Hulking Feral Scar", 43 }))
-Zone(280, 300, "Skin in Un'Goro Crater",
-  "Fly to Marshal's Refuge and skin the dinosaurs in the west of Un'Goro Crater until 300 (mob level 50-55).",
-  Mobs({ "Diemetradon", 50 }, { "Pterrordax", 50 }, { "Elder Diemetradon", 50 }, { "Frenzied Pterrordax", 50 }))
+Zone(225, 250, "Skin in Feralas",
+  "Skin the yetis in the cave at Feral Scar Vale, south Feralas, until 250 (mob level 43-46) - the level 46 "
+    .. "Hulking Feral Scars from 230. When the cave is empty, skin the hippogryphs south of it until the yetis "
+    .. "respawn (mob level 43-47: the level 46 ones from 230, the level 47 ones from 235).",
+  Mobs({ "Feral Scar Yeti", 43 }, { "Enraged Feral Scar", 43 }, { "Hulking Feral Scar", 46 },
+    { "Frayfeather Hippogryph", 43 }, { "Frayfeather Stagwing", 43 }, { "Frayfeather Skystormer", 43 },
+    { "Frayfeather Patriarch", 43 }))
+Zone(250, 300, "Skin in Un'Goro Crater",
+  "Skin the raptors in the east of Un'Goro Crater until 300 (mob level 48-51) - the level 51 Venomhide "
+    .. "Ravasaurs from 255. From 280 you can also skin the Elder Diemetradons and Frenzied Pterrordaxes in the "
+    .. "northwest (mob level 52-55).",
+  Mobs({ "Ravasaur", 48 }, { "Ravasaur Runner", 48 }, { "Ravasaur Hunter", 48 }, { "Venomhide Ravasaur", 51 },
+    { "Elder Diemetradon", skill = 280 }, { "Frenzied Pterrordax", skill = 280 }))
 
 CR.RegisterRoute("Skinning", {
   label = "Skinning",

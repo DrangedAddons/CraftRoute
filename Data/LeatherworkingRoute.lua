@@ -1,8 +1,9 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Leatherworking guide
--- (https://www.wow-professions.com/forever/leatherworking-leveling-guide, beta data, as of 8 Nov 2026).
+-- (https://www.wow-professions.com/forever/leatherworking-leveling-guide, as of 12 Dec 2026).
 -- Reagents per craft come from the recipe database; only skill ranges + craft counts live here.
 -- Steps, counts and choices follow the guide exactly - re-check it when the guide is updated.
--- 225-300 is the guide's untested draft from the game data.
+-- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
+-- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
 -- Tribal's Wild Leather quests (Wowhead, Nov 2026): what each wants, in order. Both paths share it.
@@ -64,17 +65,20 @@ CR.RegisterRoute("Leatherworking", {
       .. "recipe and all your skill. Level it back to 225, then do the other specialization's quest (pick it "
       .. "below)." },
   id = "Leatherworking",   -- keeps choices saved before routes had ids
-  source = "wow-professions.com (Forever beta)",
+  source = "wow-professions.com (Forever)",
   routeEnd = 300,
   maxSkill = 300,
 
   tiers = {
     { name = "Apprentice", cap = 75,  skill = 0,   level = 0 },
-    { name = "Journeyman", cap = 150, skill = 50,  level = 10 },
+    { name = "Journeyman", cap = 150, skill = 50,  level = 10,
+      where = "{H:Karolek (Orgrimmar), Arthur Moore (Undercity), Tarn (Thunder Bluff) or Emerii Tallgust (Zephras "
+        .. "Isle)}{A:Simon Tanner (Stormwind), Fimble Finespindle (Ironforge), Faldron (Darnassus) or Emerii "
+        .. "Tallgust (Zephras Isle)} (5 silver)" },
     { name = "Expert",     cap = 225, skill = 125, level = 20,
-      where = "{H:Una, Thunder Bluff}{A:Telonis, Darnassus}" },
+      where = "{H:Una, Thunder Bluff}{A:Telonis, Darnassus} (50 silver)" },
     { name = "Artisan",    cap = 300, skill = 200, level = 35,
-      where = "{H:Hahrana Ironhide, Camp Mojache, Feralas}{A:Drakk Stonehand, Aerie Peak, The Hinterlands}" },
+      where = "{H:Hahrana Ironhide, Camp Mojache, Feralas}{A:Drakk Stonehand, Aerie Peak, The Hinterlands} (5 gold)" },
   },
 
   -- Bulk leather is never auto-crafted from the tier below when short; buy/farm it instead.
@@ -93,25 +97,21 @@ CR.RegisterRoute("Leatherworking", {
   },
 
   choices = {
-    { key = "apprentice", label = "1-30", options = {
-      { key = "scraps",  label = "Ruined Leather Scraps" },
-      { key = "leather", label = "Bought Light Leather" },
+    { key = "a30", label = "30-40 and 70-80", options = {
+      { key = "hides", label = "Cured Light Hide + Embossed Leather Pants" },
+      { key = "kits", label = "Light Armor Kit + Embossed Leather Gloves (no Light Hides)" },
     }},
-    { key = "a30", label = "30-55", options = {
-      { key = "kits", label = "Light Armor Kit + Embossed Leather Gloves" },
-      { key = "hides", label = "Cured Light Hide (bought Light Hides)" },
-    }},
-    { key = "medium", label = "80-90 and 115-125", options = {
+    { key = "medium", label = "80-95 and 105-125", options = {
       { key = "hides", label = "Cured Medium Hide + Dark Leather Belt" },
-      { key = "leather", label = "Bought Medium Leather instead of Medium Hides" },
-    }},
-    { key = "j100", label = "100-115", options = {
-      { key = "cloak", label = "Dark Leather Cloak" },
-      { key = "pants", label = "Light Leather Pants (with Cured Light Hides)" },
+      { key = "leather", label = "No Medium Hides: Fine Leather Belt, then Dark Leather Pants + Hillman's Gloves" },
     }},
     { key = "expert", label = "130-175", options = {
       { key = "hide",    label = "Cured Heavy Hide" },
-      { key = "nohide",  label = "Leveling without Heavy Hide" },
+      { key = "nohide",  label = "Without Heavy Hide" },
+    }},
+    { key = "e175", label = "175-185", options = {
+      { key = "harness", label = "Barbaric Harness" },
+      { key = "kits", label = "Thick Armor Kit (no Iron Buckles on the AH)" },
     }},
     { key = "spec", label = "225 specialization", options = {
       { key = "none", label = "Not now" },
@@ -127,61 +127,70 @@ CR.RegisterRoute("Leatherworking", {
       { key = "craft", label = "Craft them (learn the patterns, buy the materials)" },
       { key = "buy", label = "Buy the finished items on the AH" },
     }},
-    { key = "a285", label = "285-300", options = {
-      { key = "headband", label = "Runic Leather Headband" },
-      { key = "scorpid", label = "Heavy Scorpid Shoulders (pattern drop)" },
-      { key = "wicked", label = "Wicked Leather Armor (pattern drop)" },
-      { key = "tooled", label = "Tooled Leather Pants (pattern)" },
+    { key = "a235", label = "235-265", options = {
+      { key = "shoes", label = "Blue Suede Shoes (pattern from the AH)" },
+      { key = "gauntlets", label = "Wicked Leather Gauntlets (vendor pattern)" },
+    }},
+    { key = "a265", label = "265-300", options = {
+      { key = "headband", label = "Only Runic Leather Headbands" },
+      { key = "chimeric", label = "Chimeric Vest (Tribal only, AH pattern)" },
+      { key = "tooled", label = "Tooled Leather Bracers (AH pattern)" },
+      { key = "bracers", label = "Blue Suede Bracers (AH pattern)" },
+      { key = "shoulders", label = "Blue Suede Shoulders (AH pattern)" },
+      { key = "hat", label = "Blue Suede Hat (needs a Sewing Machine)" },
     }},
   },
 
   steps = {
-    -- Apprentice (1-55)
-    { from = 1,   to = 30,  spell = 2881,  crafts = 33, when = { apprentice = "scraps" },
-      note = "100 Ruined Leather Scraps - yellow at 20" },
-    { from = 1,   to = 30,  spell = 2152,  when = { apprentice = "leather" },
-      note = "Light Armor Kit until 30, 1 Light Leather each" },
-    { from = 30,  to = 45,  spell = 2152,  crafts = 24, when = { a30 = "kits" } },
-    { from = 45,  to = 55,  spell = 3756,  crafts = 10, when = { a30 = "kits" } },
-    { from = 30,  to = 55,  spell = 3816,  crafts = 27, when = { a30 = "hides" },
-      note = "Keep 24 for the Light Leather Pants at 100" },
+    -- Apprentice (1-70)
+    { from = 1,   to = 30,  spell = 2881,  crafts = 35 },
+    { from = 30,  to = 40,  spell = 3816,  crafts = 10, when = { a30 = "hides" },
+      note = "Keep all 10 for the Embossed Leather Pants at 70. Salt and Coarse Thread from the Leatherworking "
+        .. "Supply vendor{A: - near the Elwynn Forest trainer, Tharynn Bouden in Goldshire}{H: - near the "
+        .. "Tirisfal Glades trainer, Abigail Shiel in Brill}" },
+    { from = 30,  to = 40,  spell = 2152,  crafts = 14, when = { a30 = "kits" } },
+    { from = 40,  to = 70,  spell = 3756,  crafts = 30 },
 
-    -- Journeyman (55-130)
-    { from = 55,  to = 75,  spell = 3756,  crafts = 21 },
-    { from = 75,  to = 80,  spell = 20648, crafts = 8 },
-    { from = 80,  to = 90,  spell = 3817,  crafts = 10, when = { medium = "hides" },
-      note = "Keep them for the Dark Leather Belts at 115" },
-    { from = 80,  to = 90,  spell = 3763,  crafts = 11, when = { medium = "leather" } },
-    { from = 90,  to = 100, spell = 3763,  crafts = 19,
-      note = "Keep 10 for the Dark Leather Belts at 115" },
-    { from = 100, to = 115, spell = 2168,  crafts = 16, when = { j100 = "cloak" } },
-    { from = 100, to = 115, spell = 9068,  crafts = 24, when = { j100 = "pants" },
-      note = "Uses the Cured Light Hides from 30" },
-    { from = 115, to = 125, spell = 3766,  crafts = 10, when = { medium = "hides" } },
-    { from = 115, to = 120, spell = 7135,  crafts = 6,  when = { medium = "leather" } },
+    -- Journeyman (70-150)
+    { from = 70,  to = 80,  spell = 3759,  crafts = 10, when = { a30 = "hides" },
+      note = "Learn Journeyman first - no skill points above 75 until you do. Uses the 10 Cured Light Hides" },
+    { from = 70,  to = 80,  spell = 3756,  crafts = 14, when = { a30 = "kits" },
+      note = "Learn Journeyman first - no skill points above 75 until you do" },
+    { from = 80,  to = 95,  spell = 3817,  crafts = 20, when = { medium = "hides" },
+      note = "Keep all 20 for the Dark Leather Belts at 105" },
+    { from = 80,  to = 95,  spell = 3763,  crafts = 19, when = { medium = "leather" } },
+    { from = 95,  to = 105, spell = 3763,  crafts = 22,
+      note = "Keep 20 for the Dark Leather Belts at 105" },
+    { from = 105, to = 125, spell = 3766,  crafts = 20, when = { medium = "hides" } },
+    { from = 105, to = 120, spell = 7135,  crafts = 16, when = { medium = "leather" } },
     { from = 120, to = 125, spell = 3764,  crafts = 5,  when = { medium = "leather" } },
-    { from = 125, to = 130, spell = 20649, crafts = 7 },
+    { from = 125, to = 130, spell = 20649, crafts = 8,  note = "Keep them - you need them later" },
+    -- 130-175: Cured Heavy Hide path
+    { from = 130, to = 143, spell = 3818,  crafts = 25, when = { expert = "hide" },
+      note = "Keep them: 15 for the Barbaric Shoulders at 150, 10 for the Guardian Gloves at 165" },
+    { from = 143, to = 150, spell = 3764,  crafts = 8,  when = { expert = "hide" },
+      note = "Mystic or Forceful Heavy Armor Kits also work to 155, but cost more and don't vendor - only "
+        .. "if they sell on the AH" },
+    -- 130-175: without Heavy Hide
+    { from = 130, to = 150, spell = 3764,  crafts = 21, when = { expert = "nohide" } },
 
-    -- Expert (130-210): Cured Heavy Hide path
-    { from = 130, to = 140, spell = 3818,  crafts = 20, when = { expert = "hide" },
-      note = "You will need the Cured Heavy Hides later" },
-    { from = 140, to = 155, spell = 3764,  crafts = 20, when = { expert = "hide" } },
-    { from = 155, to = 165, spell = 7151,  crafts = 10, when = { expert = "hide" } },
-    { from = 165, to = 175, spell = 7156,  crafts = 10, when = { expert = "hide" } },
-    -- Expert (130-210): without Heavy Hide
-    { from = 130, to = 155, spell = 3764,  crafts = 30, when = { expert = "nohide" } },
-    { from = 155, to = 170, spell = 7149,  crafts = 17, when = { expert = "nohide" },
-      note = "Pattern from {H:Keena (Arathi), Jandia (Thousand Needles)}{A:Hammon Karwn (Arathi), Lardan "
-        .. "(Ashenvale)}" },
-    { from = 170, to = 175, spell = 6661,  crafts = 5,  when = { expert = "nohide" } },
-    -- Expert, both paths
-    { from = 175, to = 195, spell = 7156,  crafts = 26,
-      note = "Bought Heavy Hide? Cure it first - 3 Salt each" },
-    { from = 195, to = 210, spell = 10507, crafts = 21 },
+    -- Expert (150-205)
+    { from = 150, to = 165, spell = 7151,  crafts = 15, when = { expert = "hide" } },
+    { from = 150, to = 165, spell = 7149,  crafts = 15, when = { expert = "nohide" },
+      note = "Pattern from {H:Jandia, Freewind Post, Thousand Needles}{A:Lardan, Astranaar, Ashenvale}. "
+        .. "Moss Agate from the AH" },
+    { from = 165, to = 175, spell = 7156,  crafts = 10, when = { expert = "hide" },
+      note = "Orange until 185 - with spare Cured Heavy Hides keep making these to 185 and skip the Barbaric Harness" },
+    { from = 165, to = 175, spell = 6661,  crafts = 10, when = { expert = "nohide" } },
+    { from = 175, to = 185, spell = 6661,  crafts = 10, when = { e175 = "harness" } },
+    { from = 175, to = 185, spell = 10487, crafts = 10, when = { e175 = "kits" },
+      note = "Orange until 195, but switch to the Nightscape Headbands at 185 - they vendor for more" },
+    { from = 185, to = 205, spell = 10507, crafts = 22 },
 
-    -- Artisan (210-300); past 225 the guide's untested draft
-    { from = 210, to = 225, spell = 10548, crafts = 15,
-      note = "Only the Artisan trainers teach this - not the Expert trainers in Thunder Bluff / Darnassus" },
+    -- Artisan (205-300)
+    { from = 205, to = 235, spell = 10548, crafts = 36,
+      note = "Only the Artisan trainers teach this - not the Expert trainers in Thunder Bluff / Darnassus. "
+        .. "Learn Artisan first - no skill points above 225 until you do" },
     -- Specialization quests (wow-professions.com's Dragonscale / Elemental / Tribal guides, Nov 2026)
     { kind = "guide", from = 225, to = 225,
       text = "Leatherworking specialization: at Leatherworking 225 and level 40 you can pick Dragonscale (mail "
@@ -228,15 +237,39 @@ CR.RegisterRoute("Leatherworking", {
       spec = TRIBAL_BUY },
     { kind = "guide", from = 225, to = 225, when = { spec = "tribal", tribal = "buy" }, specPart = "quests",
       title = "Become a Tribal Leatherworker", text = TRIBAL_QUEST_TEXT, spec = TRIBAL_BUY },
-    { from = 225, to = 235, spell = 10558, crafts = 12 },
-    { from = 235, to = 250, spell = 19049, crafts = 15,
+    { kind = "guide", from = 225, to = 235,
+      text = "Working Overtime Legacy Perk: the craft counts are for characters without it. With it, yellow "
+        .. "and green steps need fewer crafts - buy their materials in smaller batches and stop at the next step." },
+    { from = 235, to = 265, spell = 1255048, crafts = 36, when = { a235 = "shoes" },
+      note = "Pattern: Blue Suede Shoes from the AH - worth it under 13 gold, the shoes vendor for much more "
+        .. "than the gauntlets" },
+    { from = 235, to = 265, spell = 19049, crafts = 36, when = { a235 = "gauntlets" },
       note = "Pattern from {H:Werg Thickblade, Tirisfal Glades}{A:Leonard Porter, Western Plaguelands}" },
-    { from = 250, to = 265, spell = 19049, crafts = 21 },
-    { from = 265, to = 285, spell = 19082, crafts = 20,
+    -- 265-300: Pattern: Runic Leather Headband from Jase Farlane, Light's Hope Chapel, for every option but
+    -- the Chimeric Vest; the others are AH patterns
+    { from = 265, to = 300, spell = 19082, crafts = 49, when = { a265 = "headband" },
+      note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands. Yellow from 285, green "
+        .. "from 295 - you might need a few more" },
+    { from = 265, to = 300, spell = 19081, crafts = 49, when = { a265 = "chimeric" },
+      note = "Tribal Leatherworkers only. Worth it if Chimera Leather is under half the price of Rugged "
+        .. "Leather - short of 490, make Runic Leather Headbands for the rest. You might need a few more" },
+    { from = 265, to = 270, spell = 19082, crafts = 5,  when = { a265 = "tooled" },
       note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
-    { from = 285, to = 300, spell = 19082, crafts = 33, when = { a285 = "headband" } },
-    { from = 285, to = 300, spell = 19100, crafts = 15, when = { a285 = "scorpid" } },
-    { from = 285, to = 300, spell = 19098, crafts = 15, when = { a285 = "wicked" } },
-    { from = 285, to = 300, spell = 1255018, crafts = 15, when = { a285 = "tooled" } },
+    { from = 270, to = 300, spell = 1255022, crafts = 36, when = { a265 = "tooled" },
+      note = "Pattern from the AH - worth it under the price of 230 Rugged Leather" },
+    { from = 265, to = 275, spell = 19082, crafts = 10, when = { a265 = "bracers" },
+      note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
+    { from = 275, to = 300, spell = 1255019, crafts = 27, when = { a265 = "bracers" },
+      note = "Pattern from the AH - worth it under the price of 280 Rugged Leather" },
+    { from = 265, to = 290, spell = 1255026, crafts = 31, when = { a265 = "shoulders" },
+      note = "Pattern from the AH - worth it under the price of 120 Rugged Leather" },
+    { from = 290, to = 300, spell = 19082, crafts = 27, when = { a265 = "shoulders" },
+      note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands. Yellow from 285, green "
+        .. "from 295 - you might need a few more" },
+    { from = 265, to = 280, spell = 19082, crafts = 15, when = { a265 = "hat" },
+      note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
+    { from = 280, to = 300, spell = 1255017, crafts = 20, when = { a265 = "hat" },
+      note = "Pattern from the AH - worth it under the price of 230 Rugged Leather. Needs a Sewing Machine "
+        .. "placed by someone with Leatherworking 300 - you can't place one yourself before 300" },
   },
 })

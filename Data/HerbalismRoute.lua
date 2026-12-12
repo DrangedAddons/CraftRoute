@@ -1,7 +1,6 @@
 -- Herbalism route from wow-professions.com's Forever Herbalism guide
--- (https://www.wow-professions.com/forever/herbalism-leveling-guide). From 170 the guide follows the
--- Classic routes (the beta capped at 30), so those bands may change once it's revised.
--- Every step is an instruction ("guide" step); each band's zones are a choice, so you pick the one
+-- (https://www.wow-professions.com/forever/herbalism-leveling-guide, as of 12 Dec 2026 - the live
+-- Forever guide, no longer the beta one). Every step is an instruction ("guide" step); each band's zones are a choice, so you pick the one
 -- that suits you.
 local _, CR = ...
 
@@ -60,14 +59,16 @@ Zones("mid", "70-115: one of these", 70, 115, {
     .. "respawn fast enough to run small circles; with a mount, run the main road up and down to the loop.",
     "Horde" },
   { "lochmodan", "Loch Modan", "Pick herbs in Loch Modan until 115 - an easy route, with a few fewer herbs "
-    .. "than Darkshore.", "Alliance" },
+    .. "than Darkshore. Kali Healtouch in Thelsamar teaches Journeyman Herbalism, so you don't have to go back "
+    .. "to Ironforge.", "Alliance" },
   { "darkshore", "Darkshore", "Pick herbs in Darkshore until 115. It has herbs everywhere and a fast "
     .. "respawn, so small circles in different areas work too.", "Alliance" },
 }, "Mageroyal and Briarthorn now; Stranglekelp (in water) once you have 85.")
 
 Zones("expert", "115-170: one of these", 115, 170, {
   { "hillsbrad", "Hillsbrad Foothills", "Pick herbs in Hillsbrad Foothills until 170 - one loop gives the "
-    .. "herbs time to respawn." },
+    .. "herbs time to respawn.{H: Aranae Venomblood in Tarren Mill teaches Expert Herbalism, so you don't "
+    .. "have to go back to a capital.}" },
   { "stonetalon", "Stonetalon Mountains", "Pick herbs in the Stonetalon Mountains until 170. The safest area "
     .. "has level 14-15 mobs; another has level 25 mobs; the busiest one, full of mobs, has more Kingsblood - "
     .. "worth it from 125." },
@@ -76,7 +77,9 @@ Zones("expert", "115-170: one of these", 115, 170, {
   .. "pick Kingsblood from 120.")
 
 Zones("upper", "170-205: one of these", 170, 205, {
-  { "stv", "Stranglethorn Vale", "Pick herbs in Stranglethorn Vale until 205." },
+  { "stv", "Stranglethorn Vale", "Pick herbs in Stranglethorn Vale until 205. You don't have to leave to "
+    .. "train Artisan Herbalism at 200: Flora Silverwind in Booty Bay teaches it{H:, and so does Angrun in "
+    .. "Grom'gol Base Camp}." },
   { "arathi", "Arathi Highlands", "Pick herbs in the Arathi Highlands until 205." },
 }, "Kingsblood, Liferoot, Fadeleaf and Goldthorn; Khadgar's Whisker from 185.")
 
@@ -119,7 +122,8 @@ CR.RegisterRoute("Herbalism", {
       text = "Train Journeyman Herbalism at a Herbalism trainer (skill 50, level 10). The Junior Herbalism "
         .. "Trainers in the starting areas only teach up to 75." },
     { name = "Expert", cap = 225, skill = 125, level = 20,
-      text = "Train Expert Herbalism at a Herbalism trainer (skill 125, level 20)." },
+      text = "Train Expert Herbalism at a Herbalism trainer between 125 and 150 (skill 125, level 20) - no "
+        .. "points past 150 without it." },
     { name = "Artisan", cap = 300, skill = 200, level = 35,
       text = "Train Artisan Herbalism at a Herbalism trainer (skill 200, level 35), before you leave for "
         .. "Tanaris or the Searing Gorge - neither has a trainer." },
