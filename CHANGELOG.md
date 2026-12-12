@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.30.2
+- Shopping dock (ShoppingDock 0.11.2): the Buy button's price is right-aligned, apart from the label.
+
 ## 1.30.1
 - Game reagents now cover every profession, learned or not, with no window open. A few seconds after login every recipe is read from the game (the recipe's own tooltip where the profession window can't answer) and saved. 1.30.0 only read the open profession window, so a profession you don't have kept the old amounts. `/cr data` says how many recipes were read and how many differ from the built-in lists.
 
