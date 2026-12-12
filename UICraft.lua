@@ -220,6 +220,28 @@ function CR.TradeEnchantTarget()
   return kinds and { link = link, kinds = kinds }
 end
 
+-- Which item is in the "Will not be traded" slot, as its link minus the enchant field: enchanting
+-- it there changes only that field, so it stays the same item; a different item (even another
+-- copy of the same one, which has its own unique field) or an empty slot is a change. Every
+-- change, and every trade opening or closing, bumps CR.tradeItemGen; the Craft list starts its
+-- trade filter over (selection, scroll, X) when that moves. Returns true if it moved.
+local function TradeItemKey()
+  if not (CR.tradeOpen and GetTradeTargetItemLink) then return nil end
+  local link = GetTradeTargetItemLink(TRADE_SLOT)
+  return link and (link:gsub("(item:%-?%d+):%-?%d*", "%1:")) or nil
+end
+
+CR.tradeItemGen = 0
+function CR.CheckTradeItem(force)
+  local key = TradeItemKey()
+  if force or key ~= CR.tradeItemKey then
+    CR.tradeItemKey = key
+    CR.tradeItemGen = CR.tradeItemGen + 1
+    return true
+  end
+  return false
+end
+
 -- Gear you could put this enchant on: what you're wearing and what's in your bags (never the
 -- bank or alts). Bag items and unenchanted ones first, so your worn gear is the last resort.
 -- Unbound items are fine; enchanting one binds it, and the game asks you about that itself.
@@ -2314,6 +2336,14 @@ ev:SetScript("OnEvent", function(_, event, unit)
   end
   -- trading: the enchant target box offers only the trade window's "Will not be traded" item
   if event == "TRADE_SHOW" then CR.tradeOpen = true elseif event == "TRADE_CLOSED" then CR.tradeOpen = false end
+  if event == "TRADE_SHOW" or event == "TRADE_CLOSED" or event == "TRADE_TARGET_ITEM_CHANGED" then
+    CR.CheckTradeItem(event ~= "TRADE_TARGET_ITEM_CHANGED")
+    -- the link can land a moment after the event: look again
+    if C_Timer then
+      C_Timer.After(0.3, function() if CR.CheckTradeItem() then CR.NotifyChanged() end end)
+      C_Timer.After(1, function() if CR.CheckTradeItem() then CR.NotifyChanged() end end)
+    end
+  end
   if event:find("^MERCHANT_") then
     if event == "MERCHANT_SHOW" then merchantOpen = true elseif event == "MERCHANT_CLOSED" then merchantOpen = false end
     ScanMerchant()

@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.30.3
+- Back-to-back trade enchants: every new item in the "Will not be traded" slot now restarts the trade filter. That means a new item, another copy of the same item, a swap without emptying the slot, or a new trade. The list goes back to the top, the first ready enchant for the new item opens (none if nothing is ready), and an X from the last item no longer carries over. Enchanting the item in the slot doesn't count as a new item. The slot is checked again a moment after it changes, in case the item's link arrives late.
+- The enchant target no longer keeps a trade item after the trade closes, so a copy of it in your own bags isn't picked by mistake.
+
 ## 1.30.2
 - Shopping dock (ShoppingDock 0.11.2): the Buy button's price is right-aligned, apart from the label.
 

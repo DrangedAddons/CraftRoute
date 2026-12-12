@@ -485,11 +485,13 @@ local function BuildDestItems(name)
   -- enchanting for someone: their item is in the trade window, so show only the enchants for its
   -- slot that you have the materials for. On top of the saved filters, never stored in them; X
   -- turns it off for that item.
-  if not CR.tradeOpen then ui.tradeDismissed = nil end
+  -- a new item in the slot (or a trade opening/closing) starts it over: X undone, list back to
+  -- the top, first ready enchant opened
+  local gen = CR.tradeItemGen or 0
+  local tradeNew = gen ~= ui.tradeGen
+  if tradeNew then ui.tradeGen, ui.tradeDismissed, ui.keepScroll = gen, nil, false end
   local trade = pn == "Enchanting" and CR.TradeEnchantTarget and CR.TradeEnchantTarget() or nil
-  if trade and ui.tradeDismissed == trade.link then trade = nil end
-  local tradeNew = (trade and trade.link) ~= (ui.tradeFilter and ui.tradeFilter.link)
-  if tradeNew then ui.keepScroll = false end
+  if trade and ui.tradeDismissed then trade = nil end
   ui.tradeFilter = trade
   for _, r in pairs(p.recipes) do
     ui.destPresent.quality[r.q or 1] = true
@@ -564,8 +566,9 @@ local function BuildDestItems(name)
   end)
   if ui.destSelected and not p.recipes[ui.destSelected] then ui.destSelected = nil end
   -- a new trade item: open the first enchant that's ready for it
-  if tradeNew and trade and all[1] then
-    ui.destSelected, ui.destSide = all[1].spell, "left"
+  if tradeNew and trade then
+    -- nothing ready for it: no enchant open, rather than the last item's
+    if all[1] then ui.destSelected, ui.destSide = all[1].spell, "left" else ui.destSelected, ui.destSide = nil, nil end
   end
   local favs = {}
   for _, spell in ipairs(DestList(name)) do
@@ -5476,7 +5479,7 @@ local function BuildOverlay()
     local F = DestFilters(PlanProfession())
     if ui.tradeFilter then
       -- first click: just the trade filter, for this item
-      ui.tradeDismissed, ui.tradeFilter = ui.tradeFilter.link, nil
+      ui.tradeDismissed, ui.tradeFilter = true, nil
       ui.keepScroll = false
       frame:Refresh()
       return
@@ -6366,6 +6369,11 @@ local function BuildOverlay()
     if not fits then
       flyout:Hide()
       return nil
+    end
+    -- a trade target outlives its trade (or one of yours its start): drop it, so a copy of
+    -- their item in your bags is never picked up in its place
+    if enchant.target and (enchant.target.trade and true or false) ~= (CR.tradeOpen and true or false) then
+      enchant.target = nil
     end
     local found = ResolveEnchantTarget(enchant.target, fits)
     -- trading: the trade window's item is the target (it's the only one offered)
