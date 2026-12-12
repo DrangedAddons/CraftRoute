@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.32.1
+- The X next to Filter in the Craft view now clears the search box too, along with the filters and sort. It's clickable when only a search is set. While trading, the first click still only turns off the trade filter.
+
 ## 1.32.0
 - Every route is updated to the wow-professions.com guides as of 12 Dec 2026. That covers all thirteen: Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring, First Aid, Cooking, Fishing, Fishing + Cooking, Mining, Herbalism and Skinning. The guides were rewritten for live servers: new step ranges, craft counts and recipe choices, and 225-300 is no longer the untested Classic route. Counts are for players without the Working Overtime perk, as the guides give them. Some choices were renamed or removed, so a route may come back on its default option.
 - Recipe data is rebuilt from fresh recipe pages and TrainerSpells 1.2.17. That's 191 recipes with new reagent amounts (Forever's patch changes, now on the site; for example, Thorium armour needs fewer bars) and 160 new learn skills.

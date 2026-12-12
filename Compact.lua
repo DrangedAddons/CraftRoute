@@ -5539,7 +5539,7 @@ local function BuildOverlay()
   pop:SetScript("OnEvent", function(self, event)
     if event == "GLOBAL_MOUSE_DOWN" and self:IsShown() then ClickedOutside() end
   end)
-  -- X: clear every filter for this profession, and put the sort back to Level
+  -- X: clear the search and every filter for this profession, and put the sort back to Level
   frame.destFilterClear = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
   frame.destFilterClear:SetSize(22, 22)
   frame.destFilterClear:SetText("X")
@@ -5556,13 +5556,17 @@ local function BuildOverlay()
     for k in pairs(F) do F[k] = nil end
     SetDestSort(PlanProfession(), "level")
     CR.SetDestSortLow(PlanProfession(), false)
+    -- and the search text
+    ui.destSearch = ""
+    frame.destSearch:SetText("")
+    frame.destSearch:ClearFocus()
     sub:Hide()
     ui.keepScroll = false
     frame:Refresh()
   end)
   frame.destFilterClear:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Clear filters and sort")
+    GameTooltip:SetText("Clear search, filters and sort")
     GameTooltip:Show()
   end)
   frame.destFilterClear:SetScript("OnLeave", GameTooltip_Hide)
@@ -5599,7 +5603,8 @@ local function BuildOverlay()
     else
       self:SetText(n > 0 and string.format("Filter (%d)", n) or "Filter")
     end
-    frame.destFilterClear:SetEnabled(n > 0 or ui.tradeFilter ~= nil or DestSort(PlanProfession()) ~= "level")
+    frame.destFilterClear:SetEnabled(n > 0 or ui.tradeFilter ~= nil or (ui.destSearch or "") ~= ""
+      or DestSort(PlanProfession()) ~= "level")
   end
   frame:HookScript("OnHide", function() pop:Hide() sub:Hide() end)
 
