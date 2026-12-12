@@ -5415,6 +5415,70 @@ local function BuildOverlay()
     pop.lvlMax = Box("lvlMax", "max", 108)
   end
 
+  -- Trade item: pinned above the list, only while a trade window is open (gold, so it stands
+  -- out). Ticked = the trade filter is on. Unticking it is the same as X; ticking it again turns
+  -- the filter back on and starts it over, without the other player re-adding their item.
+  do
+    local bar = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    bar:SetFrameStrata("DIALOG")
+    bar:SetSize(160, 30)
+    bar:SetPoint("TOPRIGHT", frame.destFilterDD, "BOTTOMRIGHT", 0, -2)
+    CR.Backdrop(bar, 0.16, 0.12, 0.02, 0.97)
+    bar:SetBackdropBorderColor(1, 0.82, 0, 1)
+    bar:EnableMouse(true)
+    bar:Hide()
+    local cb = CreateFrame("CheckButton", nil, bar, "UICheckButtonTemplate")
+    cb:SetSize(22, 22)
+    cb:SetPoint("LEFT", 6, 0)
+    cb:SetHitRectInsets(0, -122, 0, 0)
+    cb.label = cb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+    cb.label:SetWidth(120)
+    cb.label:SetJustifyH("LEFT")
+    cb.label:SetWordWrap(false)
+    cb:SetScript("OnClick", function(self)
+      if self:GetChecked() then
+        ui.tradeGen = nil   -- next build treats it as a new item: filter on, top, first ready enchant
+      else
+        ui.tradeDismissed = true
+      end
+      ui.keepScroll = false
+      frame:Refresh()
+    end)
+    cb:SetScript("OnEnter", function(self)
+      if pop.sub then pop.sub:Hide() end
+      local t = CR.TradeEnchantTarget and CR.TradeEnchantTarget()
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText("Trade item")
+      if t then
+        GameTooltip:AddLine("Enchants for " .. t.link .. " you have materials for.", 1, 1, 1, true)
+      else
+        GameTooltip:AddLine("Nothing to enchant in the trade's \"Will not be traded\" slot yet.", 1, 1, 1, true)
+      end
+      GameTooltip:Show()
+    end)
+    cb:SetScript("OnLeave", GameTooltip_Hide)
+    bar.cb = cb
+    pop.trade = bar
+    -- shown with the list while trading; the list moves down under it
+    function pop:SyncTrade()
+      local on = self:IsShown() and CR.tradeOpen and PlanProfession() == "Enchanting"
+      bar:SetShown(on and true or false)
+      self:ClearAllPoints()
+      if on then
+        self:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, 1)
+        local t = CR.TradeEnchantTarget and CR.TradeEnchantTarget()
+        cb:SetChecked(not ui.tradeDismissed)
+        cb:SetEnabled(t ~= nil)
+        local name = t and CR.ItemName(tonumber(t.link:match("item:(%d+)")))
+        cb.label:SetText(name and ("Trade: " .. name) or "Trade item (slot empty)")
+        cb.label:SetTextColor(t and 1 or 0.5, t and 0.82 or 0.5, t and 0 or 0.5)
+      else
+        self:SetPoint("TOPRIGHT", frame.destFilterDD, "BOTTOMRIGHT", 0, -2)
+      end
+    end
+  end
+
   -- hover: what's on, so a closed popup still says what it's hiding
   frame.destFilterDD:SetScript("OnEnter", function(self)
     local F, lines = DestFilters(PlanProfession()), {}
@@ -5457,15 +5521,20 @@ local function BuildOverlay()
   local function ClickedOutside()
     -- (Frame:IsMouseOver - Forever has no global MouseIsOver)
     local over = pop:IsMouseOver() or (sub:IsShown() and sub:IsMouseOver()) or frame.destFilterDD:IsMouseOver()
+      or (pop.trade:IsShown() and pop.trade:IsMouseOver())
     if not over then
       sub:Hide()
       pop:Hide()
     end
   end
-  pop:SetScript("OnShow", function(self) pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN") end)
+  pop:SetScript("OnShow", function(self)
+    pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN")
+    self:SyncTrade()
+  end)
   pop:SetScript("OnHide", function(self)
     pcall(self.UnregisterEvent, self, "GLOBAL_MOUSE_DOWN")
     sub:Hide()
+    self.trade:Hide()
   end)
   pop:SetScript("OnEvent", function(self, event)
     if event == "GLOBAL_MOUSE_DOWN" and self:IsShown() then ClickedOutside() end
@@ -5524,6 +5593,7 @@ local function BuildOverlay()
       m.hint:SetShown(m:GetText() == "" and not m:HasFocus())
     end
     if F.lvlMin or F.lvlMax then n = n + 1 end
+    pop:SyncTrade()
     if ui.tradeFilter then
       self:SetText("Filter (trade)")
     else

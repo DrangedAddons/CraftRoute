@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.31.0
+- Filter list: a gold "Trade" row pinned at the top while a trade window is open on Enchanting, naming the item in the "Will not be traded" slot. Untick it to look around (same as X), tick it again to bring the trade filter back, starting over at the first ready enchant. The other player doesn't need to re-add their item or restart the trade. Greyed out while the slot is empty.
+
 ## 1.30.4
 - The CraftRoute key closes the profession window in combat. It used to answer "Can't open professions in combat" whether the window was open or not. Opening still waits for the fight to end.
 
