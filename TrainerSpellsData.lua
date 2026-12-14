@@ -45,7 +45,8 @@ end
 
 -- NPC name -> places, filled here so Tasks.lua doesn't walk TrainerSpells a second time.
 local function AddIndexedNpc(name, loc, faction)
-  if type(name) ~= "string" or name == "" or type(loc) ~= "table" or not loc.uiMapID or not loc.x then return end
+  -- uiMapID 0 is "no coordinates" (see CR.HasPinPoint). Don't index it: a name match would pin map 0.
+  if type(name) ~= "string" or name == "" or not CR.HasPinPoint(loc) then return end
   CR.npcIndex = CR.npcIndex or {}
   local list = CR.npcIndex[name]
   if not list then list = {}; CR.npcIndex[name] = list end
@@ -73,9 +74,13 @@ function CR.ApplyTrainerSpells()
         if r and type(skill) == "number" and type(data) == "table" then
           local places = {}
           for _, loc in ipairs(data.sourceLocations or {}) do
-            if loc.npcName and loc.uiMapID and loc.x then
-              table.insert(places, { name = loc.npcName, uiMapID = loc.uiMapID, x = loc.x, y = loc.y, faction = loc.faction })
+            if loc.npcName and CR.HasPinPoint(loc) then
+              table.insert(places, { name = loc.npcName, uiMapID = loc.uiMapID, x = loc.x, y = loc.y,
+                                     faction = loc.faction, npcID = loc.npcID })
               AddIndexedNpc(loc.npcName, loc, loc.faction)
+            elseif loc.npcName and type(loc.npcID) == "number" then
+              -- Drop (or vendor) with no position. Pin looks the npc id up in Questie.
+              table.insert(places, { name = loc.npcName, npcID = loc.npcID, faction = loc.faction, zone = loc.zoneName })
             end
           end
           vendors[spell] = places

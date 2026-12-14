@@ -6,6 +6,8 @@
 -- NPC locations come from the TrainerSpells addon when it's installed (profession trainers and
 -- recipe vendors), plus a few guide NPCs it doesn't list. A reagent's Vendor button asks Questie
 -- for that item's sellers when clicked; those coordinates are not saved here.
+-- TrainerSpells records some drops with the NPC's id and no position (uiMapID 0, x 0, y 0).
+-- 0 is a value in Lua, so it has to be rejected on purpose. Those ask Questie for the mob's spawns.
 local _, CR = ...
 
 ---------------------------------------------------------------------------
@@ -25,10 +27,20 @@ local EXTRA_TRAINERS = {
   Alchemy        = { { name = "Rogvar", rank = 4, faction = "H", uiMapID = 1435, x = 48.53, y = 55.85 } },
 }
 
+-- A place a map pin can use. uiMapID 0 with x 0, y 0 is TrainerSpells' "no coordinates", not the
+-- corner of a map: 0 counts as set in Lua, and the client refuses a pin on map 0.
+function CR.HasPinPoint(loc)
+  if type(loc) ~= "table" then return false end
+  local map, x, y = loc.uiMapID, loc.x, loc.y
+  return type(map) == "number" and map > 0
+    and type(x) == "number" and x > 0 and x <= 100
+    and type(y) == "number" and y > 0 and y <= 100
+end
+
 local npcIndex   -- [name] = { { name, uiMapID, x, y, faction }, ... }
 local indexedOn  -- which table Index last finished (ApplyTrainerSpells replaces CR.npcIndex)
 local function AddNpc(name, loc, faction)
-  if type(name) ~= "string" or name == "" or type(loc) ~= "table" or not loc.uiMapID or not loc.x then return end
+  if type(name) ~= "string" or name == "" or not CR.HasPinPoint(loc) then return end
   local list = npcIndex[name]
   if not list then list = {}; npcIndex[name] = list end
   for _, p in ipairs(list) do
@@ -151,7 +163,7 @@ local function Nearest(places, max)
   local out = {}
   local pc, px, py = PlayerWorld()
   for _, p in ipairs(places) do
-    if ForMyFaction(p.faction) then
+    if ForMyFaction(p.faction) and CR.HasPinPoint(p) then
       local e = { name = p.name, uiMapID = p.uiMapID, x = p.x, y = p.y, zone = ZoneName(p.uiMapID) }
       local c, wx, wy = WorldPos(p.uiMapID, p.x, p.y)
       if pc and c then
@@ -226,8 +238,14 @@ local function NpcsInText(text)
   return list
 end
 
+-- Filled in after NpcPlaces. A drop TrainerSpells stored with no coordinates is resolved here,
+-- on the click, the same way a vendor pin asks Questie. Nil means the message is already printed.
+local ResolvePinPlace
+
 -- Blizzard map pin (and the on-screen tracking arrow) on a place.
 function CR.PinPlace(place)
+  place = ResolvePinPlace(place)
+  if not place then return end
   if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then
     CR.Print("Map pins aren't available in this client.")
     return
@@ -303,17 +321,43 @@ local function AddSpawns(places, zone, name, faction, spawns)
   return true
 end
 
--- One NPC's spawns from Questie (a guide's quest giver), as place records. {} without Questie.
+-- One NPC's spawns from Questie (a guide's quest giver, or a drop TrainerSpells has no
+-- coordinates for), as place records. {} without Questie. An empty list is remembered; a miss
+-- while Questie's zone map is still starting is not, so the next click tries again.
+local npcPlaceCache = {}
 local function NpcPlaces(npcID, fallbackName)
+  local cached = npcPlaceCache[npcID]
+  if cached then return cached end
   if not (npcID and LibQuestieDB and NpcDB and type(NpcDB.spawns) == "function") then return {} end
   local zone = QuestieZoneDB()
   if not zone then return {} end
   local name = type(NpcDB.name) == "function" and NpcDB.name(npcID) or nil
   local faction = type(NpcDB.friendlyToFaction) == "function" and NpcDB.friendlyToFaction(npcID) or nil
   local places = {}
-  pcall(AddSpawns, places, zone, (type(name) == "string" and name ~= "") and name or fallbackName, faction,
+  -- AddSpawns returns true, or nil, "down" when the zone map errors (not a Lua error). Don't
+  -- remember a half-built list from that.
+  local ok, up = pcall(AddSpawns, places, zone, (type(name) == "string" and name ~= "") and name or fallbackName, faction,
     NpcDB.spawns(npcID))
+  if ok and up then npcPlaceCache[npcID] = places end
   return places
+end
+
+ResolvePinPlace = function(place)
+  if place and not CR.HasPinPoint(place) and place.npcID then
+    local found = Nearest(NpcPlaces(place.npcID, place.name), 1)[1]
+    if found then return found end
+  end
+  if place and CR.HasPinPoint(place) then return place end
+  local name = place and place.name or "that"
+  local where = (place and type(place.zone) == "string" and place.zone ~= "") and (" (" .. place.zone .. ")") or ""
+  local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  if place and place.npcID and not (loaded and loaded("Questie") and LibQuestieDB) then
+    CR.Print("Questie is needed to find " .. name .. where .. ".")
+  elseif place and place.npcID and not QuestieZoneDB() then
+    CR.Print("Questie isn't ready to look up maps yet.")
+  else
+    CR.Print("No map location for " .. name .. where .. ".")
+  end
 end
 
 -- nil, "down" when ZoneDB is not ready. Otherwise the place list.
@@ -516,11 +560,48 @@ local function RecipeVendors(profName, spell)
     local e = bucket[spell]
     if type(e) == "table" then
       for _, loc in ipairs(e.sourceLocations or {}) do
-        table.insert(list, { name = loc.npcName or "?", uiMapID = loc.uiMapID, x = loc.x, y = loc.y, faction = loc.faction })
+        if loc.npcName and CR.HasPinPoint(loc) then
+          table.insert(list, { name = loc.npcName, uiMapID = loc.uiMapID, x = loc.x, y = loc.y,
+                               faction = loc.faction, npcID = loc.npcID })
+        elseif loc.npcName and type(loc.npcID) == "number" then
+          -- who, but no map (uiMapID 0). The pin asks Questie for this id.
+          table.insert(list, { name = loc.npcName, npcID = loc.npcID, faction = loc.faction, zone = loc.zoneName })
+        end
       end
     end
   end
   return list
+end
+
+-- Where a recipe's pattern comes from, nearest first. TrainerSpells coordinates when it has
+-- them. A drop it recorded with no map (uiMapID 0) is the mob's spawns from Questie. The name
+-- in the source line is the fallback when there's no structured location. A mob Questie can't
+-- be asked about yet is returned as-is (name, npc id, zone) so the Pin button stays and the
+-- click tries again.
+local function SourcePlaces(profName, spell, src)
+  local located, pending = {}, {}
+  for _, p in ipairs(RecipeVendors(profName, spell)) do
+    if CR.HasPinPoint(p) then
+      located[#located + 1] = p
+    elseif p.npcID and ForMyFaction(p.faction) then
+      pending[#pending + 1] = p
+    end
+  end
+  if #located == 0 then
+    for _, p in ipairs(pending) do
+      local spawns = NpcPlaces(p.npcID, p.name)
+      for i = 1, #spawns do located[#located + 1] = spawns[i] end
+    end
+  end
+  local places = Nearest(located)
+  if #places == 0 and #pending == 0 and src and src ~= "" then
+    places = Nearest(NpcsInText(CR.FactionText(src)))
+  end
+  if #places == 0 and #pending > 0 then
+    places = {}
+    for i = 1, math.min(3, #pending) do places[i] = pending[i] end
+  end
+  return places
 end
 
 local function KeyOf(st)
@@ -819,9 +900,7 @@ end
 -- spec.patternNpcs entry: who sells it when the recipe data doesn't say).
 local function PatternPlace(rprofName, r, npc)
   if (r.src or ""):find("Trainer") then return Nearest(Trainers(rprofName, RankFor(CR.LearnAt(r))), 1)[1] end
-  local places = Nearest(RecipeVendors(rprofName, r.spell), 1)
-  if #places == 0 then places = Nearest(NpcsInText(CR.FactionText(r.src or "")), 1) end
-  return places[1] or LinePlace(npc)
+  return SourcePlaces(rprofName, r.spell, r.src)[1] or LinePlace(npc)
 end
 
 -- The specialization's Prerequisites card (specPart = "prep"): everything to sort out before the
@@ -1307,8 +1386,7 @@ function CR.RecipeTask(st, profName)
     t.places = Nearest(Trainers(rprofName, RankFor(learnAt)))
   else
     t.text = (r.pattern and ("Get " .. r.pattern .. ". ") or "") .. CR.FactionText(src) .. "."
-    t.places = Nearest(RecipeVendors(rprofName, r.spell))
-    if #t.places == 0 then t.places = Nearest(NpcsInText(CR.FactionText(src))) end
+    t.places = SourcePlaces(rprofName, r.spell, src)
   end
   table.insert(t.checks, Check(false, "Learn " .. r.name))
   t.checks[#t.checks].train = true   -- (the Train button sits at the end of this line)
@@ -1324,8 +1402,7 @@ function CR.RecipeSource(profName, r)
     return "Taught by " .. profName .. " trainers", Nearest(Trainers(profName, RankFor(CR.LearnAt(r)))),
       TrainerCost(profName, r.spell)
   end
-  local places = Nearest(RecipeVendors(profName, r.spell))
-  if #places == 0 then places = Nearest(NpcsInText(CR.FactionText(src))) end
+  local places = SourcePlaces(profName, r.spell, src)
   return (r.pattern and (r.pattern .. ": ") or "") .. CR.FactionText(src), places
 end
 

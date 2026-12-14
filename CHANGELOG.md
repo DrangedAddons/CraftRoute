@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.33.2
+- Recipe pins no longer try to drop a waypoint on map 0. TrainerSpells records some drops with the NPC's id and no position (Scarlet Enchanter for Formula: Enchant Chest - Major Intellect is uiMapID 0, x 0, y 0). Those zeros were treated as a real map, and the client refused the pin ("Can't place a map pin in map 0."). A drop with no coordinates is looked up in Questie instead. With no spawn there either, the message says there's no map location.
+
 ## 1.33.1
 - Shopping dock (ShoppingDock 0.12.0): over-price warning. A buy costing 1.5x the planned price or more asks first; **Warn at** at the bottom of the dock sets the multiplier.
 
