@@ -1,8 +1,9 @@
--- Shift-right-click on a shopping list button: what it takes, as plain chat text, for players
--- without ShoppingDock ("Black Dragonscale Helm needs: 20x Rugged Leather, 40x Black Dragonscale").
+-- Shift-right-click on a shopping list button: what it takes, as chat text with item links, for
+-- players without ShoppingDock ("Black Dragonscale Helm needs: 20x [Rugged Leather], ...").
 -- One message when it fits in the 255 characters chat allows: straight into the chat box. Longer:
 -- a window with each part to send, split between materials (an amount always stays with its
--- material), each with a Send button that sends it to the chat you're typing in.
+-- material), each with a Send button that sends it to the chat you're typing in. A link's hidden
+-- markup counts toward the 255 (about 50 characters each), so the splitting measures the full text.
 local _, CR = ...
 
 local MAX = 255   -- characters in one chat message
@@ -21,7 +22,7 @@ function CR.ChatMaterialParts(title, entries)
       if not cur then
         head = Head(#parts + 1)
         cur = head .. e
-      elseif #cur + 2 + #e <= MAX then
+      elseif #cur + 2 + #e + 1 <= MAX then   -- (+1: the "," a part ends with when another follows)
         cur = cur .. ", " .. e
       else
         table.insert(parts, cur .. ",")
@@ -92,6 +93,36 @@ local function Send(text)
   end
   if not ok then CR.Print("Couldn't send it: " .. tostring(err)) end
   return ok
+end
+
+-- items: { {id, qty, name}, ... } in order. Each entry is "20x " and the item's link; items the
+-- game hasn't loaded yet are asked for and waited on (up to 2 seconds), then go in by name.
+function CR.ShowChatMaterialItems(title, items)
+  if #items == 0 then
+    CR.Print("Nothing on it to put in chat.")
+    return
+  end
+  for _, it in ipairs(items) do
+    if not select(2, GetItemInfo(it.id)) and C_Item and C_Item.RequestLoadItemDataByID then
+      pcall(C_Item.RequestLoadItemDataByID, it.id)
+    end
+  end
+  local waited = 0
+  local function Make()
+    local entries, missing = {}, false
+    for _, it in ipairs(items) do
+      local name, link = GetItemInfo(it.id)
+      if not link then missing = true end
+      table.insert(entries, it.qty .. "x " .. (link or name or it.name or CR.ItemName(it.id)))
+    end
+    if missing and waited < 2 and C_Timer then
+      waited = waited + 0.2
+      C_Timer.After(0.2, Make)
+      return
+    end
+    CR.ShowChatMaterials(title, entries)
+  end
+  Make()
 end
 
 -- The window: a part per row, its text (selectable, for copying) and a Send button.

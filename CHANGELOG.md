@@ -1,5 +1,10 @@
 # CraftRoute changelog
 
+## 1.37.1
+- Shift-right-click chat lists use item links (`20x [Rugged Leather]`) instead of plain names. Items the game hasn't loaded are waited on for up to 2 seconds, then go in by name.
+- A link's hidden markup counts toward chat's 255 characters, so about three materials fit per message and most recipes now open the parts window.
+- Fixed: a part that filled exactly 255 characters went over by one when its trailing comma was added.
+
 ## 1.37.0
 - Shift-right-click any shopping list button to tell someone what they need in plain chat text, for players without ShoppingDock: `Black Dragonscale Helm needs: 20x Rugged Leather, 40x Black Dragonscale, ...`. Full amounts, vendor items included.
 - When it fits in one chat message (every single recipe does) it goes straight into your chat box.
