@@ -135,36 +135,29 @@ CR.ShoppingShare = Sharing
 -- the line every shopping list button's tooltip ends with
 function CR.ShareTipLine(tt)
   if ShoppingDock and ShoppingDock.ShareList then
-    tt:AddLine("Shift-click: a list for someone else - full amounts, linked in chat, not added to yours.", 0.6, 0.8, 1, true)
+    tt:AddLine("Shift-click: a list for someone else - full amounts, straight into chat, not added to yours.", 0.6, 0.8, 1, true)
   end
 end
 
--- For someone else: every item at the full amount (w.full), what you own not taken off. Vendor
--- items are on it, unticked. The cart's button links it in chat.
+-- For someone else: every item at the full amount (w.full), what you own not taken off, straight
+-- into the chat box as a link. Vendor items are left off, as on your own lists.
 local function ShareShoppingList(listName, wanted)
-  local items = {}
+  local list = {}
   for _, w in ipairs(wanted) do
-    local _, src = CR.GetUnitPrice(w.id)
+    local price, src = CR.GetUnitPrice(w.id)
     local qty = w.full or w.missing
-    if qty > 0 then
-      table.insert(items, { id = w.id, name = GetItemInfo(w.id) or w.name, qty = qty, on = src ~= "vendor" })
+    if qty > 0 and src ~= "vendor" then
+      table.insert(list, { id = w.id, name = GetItemInfo(w.id) or w.name, qty = qty, each = price })
     end
   end
-  if #items == 0 then
-    CR.Print("Nothing on it to share.")
+  if #list == 0 then
+    CR.Print("Nothing on it to share (vendor items are left off).")
     return
   end
-  local suggested = (listName:gsub("^CraftRoute: ", ""))
-  CR.ShowCart(suggested, items, function(name, chosen)
-    local list = {}
-    for _, it in ipairs(chosen) do
-      table.insert(list, { id = it.id, name = it.name, qty = it.qty, each = CR.GetUnitPrice(it.id) })
-    end
-    if #list == 0 then CR.Print("Nothing ticked - nothing shared.") return end
-    if ShoppingDock.ShareList(name, list) then
-      CR.Print(string.format("'%s' is in your chat box: send it, and they can add it to their lists.", name))
-    end
-  end, true)
+  local name = (listName:gsub("^CraftRoute: ", ""))
+  if ShoppingDock.ShareList(name, list) then
+    CR.Print(string.format("'%s' is in your chat box: send it, and they can add it to their lists.", name))
+  end
 end
 
 local function MakeShoppingList(listName, wanted, key)
@@ -226,7 +219,7 @@ end
 local cart
 local CART_ROWS, CART_ROW_H = 12, 22
 local CART_TOP, CART_FOOT = 36, 110   -- rows start under the title; below them: totals, name, buttons
-function CR.ShowCart(suggested, items, onCreate, share)
+function CR.ShowCart(suggested, items, onCreate)
   if not cart then
     local f = CreateFrame("Frame", "CraftRouteCart", UIParent, "BackdropTemplate")
     f:SetSize(420, CART_TOP + CART_ROWS * CART_ROW_H + CART_FOOT)
@@ -409,9 +402,6 @@ function CR.ShowCart(suggested, items, onCreate, share)
   end
   local f = cart
   f.suggested, f.onCreate, f.items, f.offset = suggested, onCreate, items, 0
-  -- share: the list is for someone else, linked in chat
-  f.title:SetText(share and "This will be linked in chat for someone else" or "This will be added to your shopping list")
-  f.create:SetText(share and "Link in Chat" or "Create Shopping List")
   -- shorter for a short list
   local shown = math.min(#items, CART_ROWS)
   local rowsH = math.max(3, shown) * CART_ROW_H
