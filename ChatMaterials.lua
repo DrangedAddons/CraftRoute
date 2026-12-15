@@ -5,6 +5,7 @@
 -- material), each with a Send button that sends it to the chat you're typing in. A link's hidden
 -- markup counts toward the 255 (about 50 characters each), so the splitting measures the full text.
 local _, CR = ...
+local GetItemInfo = CR.GetItemInfo   -- (C_Item.GetItemInfo: Forever has no global GetItemInfo)
 
 local MAX = 255   -- characters in one chat message
 
@@ -260,6 +261,9 @@ function CR.ShopOnClick(btn, fn)
     CR.shopClickButton = button
     local ok, err = pcall(fn, self, button, ...)
     CR.shopClickButton = nil
-    if not ok then error(err, 0) end
+    if not ok then
+      CR.Print("Shopping list button failed: " .. tostring(err))   -- (seen even with Lua errors hidden)
+      error(err, 0)
+    end
   end)
 end

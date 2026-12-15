@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.37.2
+- Fixed: shift-right-click did nothing in 1.37.1. The item-link lookup called a function Forever doesn't have.
+- A shopping list button that fails now says so in chat, even with Lua errors hidden.
+
 ## 1.37.1
 - Shift-right-click chat lists use item links (`20x [Rugged Leather]`) instead of plain names. Items the game hasn't loaded are waited on for up to 2 seconds, then go in by name.
 - A link's hidden markup counts toward chat's 255 characters, so about three materials fit per message and most recipes now open the parts window.
