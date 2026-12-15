@@ -126,11 +126,53 @@ local function RemovePrevious(base)
 end
 -- key: which list this is (a recipe, a profession's crafts, its route...) - the one CraftRoute
 -- made before with the same key goes, whatever amounts or time its name had
+-- Shift held on a shopping list button: the list is for someone else - into chat as a link
+-- (ShoppingDock.ShareList), at the full amounts, not added to your own lists.
+local function Sharing()
+  return IsShiftKeyDown and IsShiftKeyDown() and ShoppingDock and ShoppingDock.ShareList and true or false
+end
+CR.ShoppingShare = Sharing
+-- the line every shopping list button's tooltip ends with
+function CR.ShareTipLine(tt)
+  if ShoppingDock and ShoppingDock.ShareList then
+    tt:AddLine("Shift-click: a list for someone else - full amounts, linked in chat, not added to yours.", 0.6, 0.8, 1, true)
+  end
+end
+
+-- For someone else: every item at the full amount (w.full), what you own not taken off. Vendor
+-- items are on it, unticked. The cart's button links it in chat.
+local function ShareShoppingList(listName, wanted)
+  local items = {}
+  for _, w in ipairs(wanted) do
+    local _, src = CR.GetUnitPrice(w.id)
+    local qty = w.full or w.missing
+    if qty > 0 then
+      table.insert(items, { id = w.id, name = GetItemInfo(w.id) or w.name, qty = qty, on = src ~= "vendor" })
+    end
+  end
+  if #items == 0 then
+    CR.Print("Nothing on it to share.")
+    return
+  end
+  local suggested = (listName:gsub("^CraftRoute: ", ""))
+  CR.ShowCart(suggested, items, function(name, chosen)
+    local list = {}
+    for _, it in ipairs(chosen) do
+      table.insert(list, { id = it.id, name = it.name, qty = it.qty, each = CR.GetUnitPrice(it.id) })
+    end
+    if #list == 0 then CR.Print("Nothing ticked - nothing shared.") return end
+    if ShoppingDock.ShareList(name, list) then
+      CR.Print(string.format("'%s' is in your chat box: send it, and they can add it to their lists.", name))
+    end
+  end, true)
+end
+
 local function MakeShoppingList(listName, wanted, key)
   if not CR.HasAuctionator() or not Auctionator.API.v1.CreateShoppingList then
     CR.Print("Auctionator isn't loaded.")
     return
   end
+  if Sharing() then return ShareShoppingList(listName, wanted) end
   local api = Auctionator.API.v1
   -- what goes on it: what's missing, not what vendors sell
   local items = {}
@@ -184,7 +226,7 @@ end
 local cart
 local CART_ROWS, CART_ROW_H = 12, 22
 local CART_TOP, CART_FOOT = 36, 110   -- rows start under the title; below them: totals, name, buttons
-function CR.ShowCart(suggested, items, onCreate)
+function CR.ShowCart(suggested, items, onCreate, share)
   if not cart then
     local f = CreateFrame("Frame", "CraftRouteCart", UIParent, "BackdropTemplate")
     f:SetSize(420, CART_TOP + CART_ROWS * CART_ROW_H + CART_FOOT)
@@ -367,6 +409,9 @@ function CR.ShowCart(suggested, items, onCreate)
   end
   local f = cart
   f.suggested, f.onCreate, f.items, f.offset = suggested, onCreate, items, 0
+  -- share: the list is for someone else, linked in chat
+  f.title:SetText(share and "This will be linked in chat for someone else" or "This will be added to your shopping list")
+  f.create:SetText(share and "Link in Chat" or "Create Shopping List")
   -- shorter for a short list
   local shown = math.min(#items, CART_ROWS)
   local rowsH = math.max(3, shown) * CART_ROW_H
@@ -401,7 +446,8 @@ function CR.CreateTaskShoppingList(task)
     if c.buy and not c.ok and not seen[c.buy.item] then
       seen[c.buy.item] = true
       local bags = CR.BagsAndElsewhere(c.buy.item) or 0
-      table.insert(wanted, { id = c.buy.item, missing = math.max(0, c.buy.need - bags), name = CR.ItemName(c.buy.item) })
+      table.insert(wanted, { id = c.buy.item, missing = math.max(0, c.buy.need - bags), full = c.buy.need,
+        name = CR.ItemName(c.buy.item) })
     end
   end
   MakeShoppingList("CraftRoute: " .. (type(task.cart) == "string" and task.cart or task.title or "step"), wanted, "task:" .. tostring(task.key))
@@ -412,7 +458,9 @@ function CR.CreateShoppingList(plan)
   for _, m in ipairs(plan.materials) do
     -- what's still missing after the crafting the plan does (bolts made from wool aren't bought -
     -- the wool is)
-    table.insert(wanted, { id = m.id, missing = m.missing, name = m.name })
+    -- (full: for someone else - all of it, less only what the route crafts or catches itself)
+    table.insert(wanted, { id = m.id, missing = m.missing, name = m.name,
+      full = math.max(0, (m.need or 0) - (m.crafted or 0) - (m.caught or 0)) })
   end
   -- in route order, not the materials window's A-Z: each material where the route first uses it
   -- (a step's reagents, or a guide step's items), so buying from the top follows the route.
@@ -439,10 +487,13 @@ end
 -- scraps it's made from. e.covered = { [itemID] = n }: what's made for it elsewhere (an earlier
 -- route step making a component) - that much isn't bought.
 -- What those entries still need to get: { { id, missing, name } }, in the order first met.
-function CR.MultiNeeds(entries)
+-- full: for someone else - everything the crafts take, nothing taken off for what you own or
+-- what other steps make.
+function CR.MultiNeeds(entries, full)
   local used, need, order = {}, {}, {}
   local function Add(id, n)
-    local bags, elsewhere = CR.BagsAndElsewhere(id)
+    local bags, elsewhere = 0, 0
+    if not full then bags, elsewhere = CR.BagsAndElsewhere(id) end
     local take = math.max(0, math.min(bags + elsewhere - (used[id] or 0), n))
     used[id] = (used[id] or 0) + take
     local short = n - take
@@ -451,7 +502,7 @@ function CR.MultiNeeds(entries)
     need[id] = (need[id] or 0) + short
   end
   for _, e in ipairs(entries) do
-    local covered = e.covered or {}
+    local covered = (not full and e.covered) or {}
     for _, rg in ipairs(e.recipe.reagents or {}) do
       local n = rg[2] * math.max(1, e.crafts or 1)
       local made = math.min(n, covered[rg[1]] or 0)
@@ -475,7 +526,7 @@ function CR.NeedsCost(wanted)
 end
 
 function CR.CreateMultiShoppingList(entries, listName, direct, key)
-  MakeShoppingList(listName, CR.MultiNeeds(entries), key)
+  MakeShoppingList(listName, CR.MultiNeeds(entries, Sharing()), key)
 end
 
 -- Just one step / recipe. covered: what earlier route steps make of its reagents (not bought).
@@ -491,6 +542,7 @@ end
 -- makes the plain list.
 function CR.CreateCraftShoppingList(recipe, crafts, sell)
   local sd = ShoppingDock
+  if Sharing() then return false end   -- shift: the list for someone else instead (the plain path)
   if not (sd and sd.SetCraftList and sd.IsEnabled and sd.IsEnabled() and CR.HasAuctionator()) then return false end
   local reagents = {}
   for _, rg in ipairs(recipe.reagents or {}) do

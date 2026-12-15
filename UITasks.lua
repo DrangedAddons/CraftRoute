@@ -231,6 +231,7 @@ function CR.CreateTaskCard(parent, width)
     GameTooltip:SetText("Shopping list")
     GameTooltip:AddLine("Makes an Auctionator shopping list of everything on this card you still need to buy "
       .. "(less what's in your bags). Vendor items are left off - use their Vendor buttons.", 1, 1, 1, true)
+    if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
     GameTooltip:Show()
   end)
   card.cartBtn:SetScript("OnLeave", GameTooltip_Hide)

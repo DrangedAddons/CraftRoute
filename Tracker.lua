@@ -543,6 +543,7 @@ local function NewTracker(PROF)
       GameTooltip:SetText("Auctionator shopping list")
       GameTooltip:AddLine("What you still need of the materials this list shows. Hidden ones are left out, and so "
         .. "is anything the route makes itself.", 1, 1, 1, true)
+      if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
       GameTooltip:Show()
     end)
     frame.shop:SetScript("OnLeave", GameTooltip_Hide)

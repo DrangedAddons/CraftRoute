@@ -1084,6 +1084,7 @@ local function ApplyRow(row, item)
         GameTooltip:AddLine("Send this craft to the shopping dock at the auction house, starting at this many. "
         .. "Change the crafts count there and what to buy follows. With the dock off: an Auctionator "
         .. "shopping list of what you need for this many.", 1, 1, 1, true)
+        if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
         GameTooltip:Show()
       end)
       row.crCart:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -3581,7 +3582,7 @@ function UpdateFavCart()
         if p then profit = profit + p * (e.qty or 1) else noPrice = noPrice + 1 end
       end
     end
-    local total, unpriced = CR.NeedsCost(CR.MultiNeeds(entries, true))
+    local total, unpriced = CR.NeedsCost(CR.MultiNeeds(entries))
     goldText = CR.ColorText("Cost ", "aaaaaa") .. CR.FormatMoney(total)
       .. (unpriced > 0 and CR.ColorText(string.format(" (+%d unpriced)", unpriced), "ff9966") or "")
     profitText = CR.ColorText("Profit ", "aaaaaa") .. ((noPrice < #entries) and ProfitText(profit) or CR.ColorText("no price", "888888"))
@@ -4984,6 +4985,7 @@ local function BuildOverlay()
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText("Route shopping list")
     GameTooltip:AddLine("Makes an Auctionator shopping list of everything the route still needs to buy.", 1, 1, 1, true)
+    if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
     GameTooltip:Show()
   end)
   costBar.cart:SetScript("OnLeave", GameTooltip_Hide)
@@ -5695,6 +5697,7 @@ local function BuildOverlay()
       .. "you set - their own materials, less what you have (counted once across them all). Vendor items "
       .. "are left off.", 1, 1, 1, true)
     if not CR.HasAuctionator() then GameTooltip:AddLine("Needs Auctionator.", 1, 0.5, 0.3, true) end
+    if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
     GameTooltip:Show()
   end)
   fc.button:SetScript("OnLeave", GameTooltip_Hide)
@@ -6203,6 +6206,7 @@ local function BuildOverlay()
     GameTooltip:AddLine("Makes a list of what this step still needs - everything its crafts use that you "
       .. "don't have anywhere (bags, bank, mail, alts). Vendor items are left off: buy those from a vendor.", 1, 1, 1, true)
     if not CR.HasAuctionator() then GameTooltip:AddLine("Needs Auctionator.", 1, 0.5, 0.3, true) end
+    if CR.ShareTipLine then CR.ShareTipLine(GameTooltip) end
     GameTooltip:Show()
   end)
   frame.shopBtn:SetScript("OnLeave", GameTooltip_Hide)

@@ -1,5 +1,10 @@
 # CraftRoute changelog
 
+## 1.36.0
+- Shift-click any shopping list button to make the list for someone else: the full amounts the crafts take (nothing taken off for what you own), linked in your chat box. It doesn't go into your own shopping lists. The cart opens first so you can change amounts or the name; vendor items are on it, unticked. The button reads Link in Chat.
+- The other player hovers the link for the list and its prices, and clicks it to add it to their lists (they need ShoppingDock, CraftRoute or CrateCost).
+- ShoppingDock 0.16.0.
+
 ## 1.35.1
 - Shopping dock (ShoppingDock 0.15.0): shared list links in chat are amber, not light blue.
 
