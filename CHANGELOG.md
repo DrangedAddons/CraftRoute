@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.35.0
+- Shopping dock (ShoppingDock 0.14.0): a list shared in chat can be renamed and its amounts (or a craft list's crafts count) changed before you add it.
+
 ## 1.34.1
 - Shopping dock (ShoppingDock 0.13.1): opened away from the auction house, the dock can be dragged and remembers where.
 
