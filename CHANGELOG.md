@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.34.0
+- Shopping dock (ShoppingDock 0.13.0): shift-click a shopping list name to share it in chat. Other players with the dock hover the link to see the list and prices, and click it to add the list to their own. A craft list arrives as a craft list with its crafts count.
+
 ## 1.33.1
 - Shopping dock (ShoppingDock 0.12.0): over-price warning. A buy costing 1.5x the planned price or more asks first; **Warn at** at the bottom of the dock sets the multiplier.
 
