@@ -223,7 +223,7 @@ function CR.CreateTaskCard(parent, width)
   card.cartBtn:SetText("Buy All")
   CR.ThemeRegisterButton(card.cartBtn)
   CR.AddCartIcon(card.cartBtn)
-  card.cartBtn:SetScript("OnClick", function()
+  CR.ShopOnClick(card.cartBtn, function()
     if card.task and CR.CreateTaskShoppingList then CR.CreateTaskShoppingList(card.task) end
   end)
   card.cartBtn:SetScript("OnEnter", function(self)

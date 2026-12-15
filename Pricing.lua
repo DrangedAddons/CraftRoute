@@ -128,15 +128,30 @@ end
 -- made before with the same key goes, whatever amounts or time its name had
 -- Shift held on a shopping list button: the list is for someone else - into chat as a link
 -- (ShoppingDock.ShareList), at the full amounts, not added to your own lists.
+-- Shift-right: "text" - the same, as plain chat text (ChatMaterials.lua), for players without the dock.
 local function Sharing()
-  return IsShiftKeyDown and IsShiftKeyDown() and ShoppingDock and ShoppingDock.ShareList and true or false
+  if not (IsShiftKeyDown and IsShiftKeyDown()) then return nil end
+  if CR.shopClickButton == "RightButton" then return CR.ShowChatMaterials and "text" or nil end
+  return ShoppingDock and ShoppingDock.ShareList and "link" or nil
 end
 CR.ShoppingShare = Sharing
--- the line every shopping list button's tooltip ends with
+-- the lines every shopping list button's tooltip ends with
 function CR.ShareTipLine(tt)
   if ShoppingDock and ShoppingDock.ShareList then
-    tt:AddLine("Shift-click: a list for someone else - full amounts, straight into chat, not added to yours.", 0.6, 0.8, 1, true)
+    tt:AddLine("Shift-click to link the list in chat for someone else, at full amounts.", 0.6, 0.8, 1, true)
   end
+  tt:AddLine("Shift-right-click to put the materials in chat as text, for players without ShoppingDock.", 0.6, 0.8, 1, true)
+end
+
+-- As chat text: every material at the full amount, vendor items too - what they'd have to bring.
+local function ChatShoppingList(listName, wanted)
+  local entries = {}
+  for _, w in ipairs(wanted) do
+    local qty = w.full or w.missing
+    if qty > 0 then table.insert(entries, qty .. "x " .. (GetItemInfo(w.id) or w.name or CR.ItemName(w.id))) end
+  end
+  local title = listName:gsub("^CraftRoute: ", ""):gsub(" x1$", "")
+  CR.ShowChatMaterials(title, entries)
 end
 
 -- For someone else: every item at the full amount (w.full), what you own not taken off, straight
@@ -161,11 +176,13 @@ local function ShareShoppingList(listName, wanted)
 end
 
 local function MakeShoppingList(listName, wanted, key)
+  local share = Sharing()
+  if share == "text" then return ChatShoppingList(listName, wanted) end
   if not CR.HasAuctionator() or not Auctionator.API.v1.CreateShoppingList then
     CR.Print("Auctionator isn't loaded.")
     return
   end
-  if Sharing() then return ShareShoppingList(listName, wanted) end
+  if share == "link" then return ShareShoppingList(listName, wanted) end
   local api = Auctionator.API.v1
   -- what goes on it: what's missing, not what vendors sell
   local items = {}

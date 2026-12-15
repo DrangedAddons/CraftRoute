@@ -1,5 +1,11 @@
 # CraftRoute changelog
 
+## 1.37.0
+- Shift-right-click any shopping list button to tell someone what they need in plain chat text, for players without ShoppingDock: `Black Dragonscale Helm needs: 20x Rugged Leather, 40x Black Dragonscale, ...`. Full amounts, vendor items included.
+- When it fits in one chat message (every single recipe does) it goes straight into your chat box.
+- Longer lists (several recipes, a whole route) open a window with the text split into numbered messages, `(1/3)`, `(2/3)`... A material and its amount are never split across two messages. Each message has a Send button that sends it to the chat you're in: whisper, party, raid, guild, a channel. The window says where Send goes, and follows you if you switch chats.
+- A plain right-click on those buttons does nothing.
+
 ## 1.36.2
 - ShoppingDock 0.16.1: a shared list link's tooltip has thin rules between the heading, the materials and the total.
 

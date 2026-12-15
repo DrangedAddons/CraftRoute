@@ -1122,7 +1122,7 @@ local function ApplyRow(row, item)
         CR.CraftSpell(r.spell, n, prof)
       end
     end)
-    row.crCart:SetScript("OnClick", function()
+    CR.ShopOnClick(row.crCart, function()
       local n = math.max(1, tonumber(row.crQty:GetText()) or item.qty)
       -- a craft list in the shopping dock (crafts count changed there); without the dock, the plain list
       if not CR.CreateCraftShoppingList(r, n, SellValue(r)) then CR.CreateStepShoppingList(r, n) end
@@ -4978,7 +4978,7 @@ local function BuildOverlay()
   costBar.cart:SetText("Buy Route")
   CR.ThemeRegisterButton(costBar.cart)
   CR.AddCartIcon(costBar.cart)
-  costBar.cart:SetScript("OnClick", function()
+  CR.ShopOnClick(costBar.cart, function()
     if costBar.plan then CR.CreateShoppingList(costBar.plan) end
   end)
   costBar.cart:SetScript("OnEnter", function(self)
@@ -5676,7 +5676,7 @@ local function BuildOverlay()
   fc.text:SetJustifyH("LEFT")
   fc.text:SetWordWrap(false)
   fc.text:SetJustifyH("RIGHT")
-  fc.button:SetScript("OnClick", function()
+  CR.ShopOnClick(fc.button, function()
     local name = fc.list
     local cart = DestCart(name)
     local entries = {}
@@ -6176,7 +6176,7 @@ local function BuildOverlay()
   frame.shopBtn:SetText("Shopping List")
   CR.ThemeRegisterButton(frame.shopBtn)
   CR.AddCartIcon(frame.shopBtn)
-  frame.shopBtn:SetScript("OnClick", function()
+  CR.ShopOnClick(frame.shopBtn, function()
     local st = frame.current
     if not (st and st.recipe) then return end
     -- what the route's earlier steps make of this step's reagents (crafted, so not bought)

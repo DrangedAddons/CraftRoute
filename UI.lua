@@ -1213,7 +1213,7 @@ function CR.CreatePlanPanel(parent)
   shop:SetText("Auctionator shopping list")
   CR.ThemeRegisterButton(shop)
   CR.AddCartIcon(shop)
-  shop:SetScript("OnClick", function()
+  CR.ShopOnClick(shop, function()
     local e = CR.GetPlans()
     if e then CR.CreateShoppingList(e.plan) end
   end)

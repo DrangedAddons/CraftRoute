@@ -529,7 +529,7 @@ local function NewTracker(PROF)
     frame.unsnap:SetScript("OnLeave", function(self) self.icon:SetVertexColor(0.9, 0.8, 0.55) GameTooltip_Hide() end)
     frame.unsnap:SetScript("OnClick", function() GameTooltip_Hide() Unsnap() end)
     frame.unsnap:Hide()
-    frame.shop:SetScript("OnClick", function(self)
+    CR.ShopOnClick(frame.shop, function(self)
       local prof = Prof()
       local hidden = Hidden(prof)
       local mats = {}
