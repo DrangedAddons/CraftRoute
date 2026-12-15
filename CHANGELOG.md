@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.34.1
+- Shopping dock (ShoppingDock 0.13.1): opened away from the auction house, the dock can be dragged and remembers where.
+
 ## 1.34.0
 - Shopping dock (ShoppingDock 0.13.0): shift-click a shopping list name to share it in chat. Other players with the dock hover the link to see the list and prices, and click it to add the list to their own. A craft list arrives as a craft list with its crafts count.
 
