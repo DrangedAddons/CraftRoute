@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.36.2
+- ShoppingDock 0.16.1: a shared list link's tooltip has thin rules between the heading, the materials and the total.
+
 ## 1.36.1
 - Shift-clicking a shopping list button puts the link straight into your chat box, no cart window. Vendor items are left off.
 
