@@ -131,7 +131,7 @@ end
 -- Shift-right: "text" - the same, as chat text with item links (ChatMaterials.lua), for players without the dock.
 local function Sharing()
   if not (IsShiftKeyDown and IsShiftKeyDown()) then return nil end
-  if CR.shopClickButton == "RightButton" then return CR.ShowChatMaterials and "text" or nil end
+  if CR.shopClickButton == "RightButton" then return CR.ShowChatMaterialItems and "text" or nil end
   return ShoppingDock and ShoppingDock.ShareList and "link" or nil
 end
 CR.ShoppingShare = Sharing
@@ -140,7 +140,7 @@ function CR.ShareTipLine(tt)
   if ShoppingDock and ShoppingDock.ShareList then
     tt:AddLine("Shift-click to link the list in chat for someone else, at full amounts.", 0.6, 0.8, 1, true)
   end
-  tt:AddLine("Shift-right-click to put the materials in chat as item links, for players without ShoppingDock.", 0.6, 0.8, 1, true)
+  tt:AddLine("Shift-right-click to send the materials as item links to the chat you're in, for players without ShoppingDock.", 0.6, 0.8, 1, true)
 end
 
 -- As chat text: every material at the full amount, vendor items too - what they'd have to bring.

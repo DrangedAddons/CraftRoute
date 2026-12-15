@@ -1,5 +1,10 @@
 # CraftRoute changelog
 
+## 1.38.0
+- Shift-right-click sends the materials straight to the chat you're in (party, raid, guild, whisper, say, a channel), no window and no Send buttons. A list too long for one message goes out as several, in order, without "(1/3)" numbering: the first starts "Black Dragonscale Helm needs:", the rest carry on the list.
+- Party, raid, guild and whispers get the messages 0.3 seconds apart. Say, yell and channels only take messages sent from the click itself, so they all go at once; if item info had to load first, it asks you to shift-right-click again.
+- With no whisper target or channel picked, it says so in chat and sends nothing.
+
 ## 1.37.2
 - Fixed: shift-right-click did nothing in 1.37.1. The item-link lookup called a function Forever doesn't have.
 - A shopping list button that fails now says so in chat, even with Lua errors hidden.
