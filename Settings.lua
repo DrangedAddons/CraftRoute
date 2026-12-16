@@ -327,9 +327,63 @@ local function Build()
     .. CR.ColorText("/cr window", "ffd100") .. "  the CraftRoute window\n"
     .. CR.ColorText("/cr all", "ffd100") .. "  the Materials window\n"
     .. CR.ColorText("/cr recipes", "ffd100") .. "  the recipe picker\n"
+    .. CR.ColorText("/cr cooldowns", "ffd100") .. "  your characters' crafting cooldowns\n"
     .. CR.ColorText("/cr help", "ffd100") .. "  every command")
-  -- (the window's height: down to the end of the commands)
-  win.contentH = -y + math.max(80, tonumber(cmds:GetStringHeight()) or 80) + 24 + 36   -- (+ the Close button)
+  y = y - math.max(80, tonumber(cmds:GetStringHeight()) or 80) - 16
+
+  -- crafting cooldowns (Cooldowns.lua): the login window, and which ones alert - every cooldown
+  -- any of your characters has learned, two columns, rebuilt each time the window opens
+  Heading("Crafting cooldowns")
+  Button("Cooldowns window", 170, 16, function() if CR.ShowCooldowns then CR.ShowCooldowns(true) end end,
+    "Click to show every character's crafting cooldowns. (Also /cr cooldowns.)")
+  y = y - 32
+  Check("Show the cooldowns window at login", "Ticked: the window opens at login when a ticked cooldown below is ready.",
+    function() return CR.CooldownPopupOn and CR.CooldownPopupOn() end,
+    function(v) if CR.SetCooldownPopup then CR.SetCooldownPopup(v) end end)
+  local listTop = y
+  local cdChecks, cdNote = {}, win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  cdNote:SetPoint("TOPLEFT", 22, listTop - 4)
+  cdNote:SetWidth(600)
+  cdNote:SetJustifyH("LEFT")
+  cdNote:SetText("None yet. Each character's cooldowns are added when it logs in with a profession that has one.")
+  local COL_W = 310
+  -- (the window's height: down to the end of the commands, the cooldown list added in its sync)
+  win.contentH = -listTop + 24 + 36   -- (+ the Close button)
+  table.insert(syncs, function()
+    local kinds = CR.CooldownKinds and CR.CooldownKinds() or {}
+    for i, k in ipairs(kinds) do
+      local cb = cdChecks[i]
+      if not cb then
+        cb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+        cb:SetSize(24, 24)
+        cb:SetPoint("TOPLEFT", 16 + ((i - 1) % 2) * COL_W, listTop - math.floor((i - 1) / 2) * 26)
+        cb.label = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        cb.label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+        cb.label:SetWidth(COL_W - 36)
+        cb.label:SetJustifyH("LEFT")
+        cb.label:SetWordWrap(false)
+        cb:SetHitRectInsets(0, -(COL_W - 36), 0, 0)
+        cb:SetScript("OnClick", function(self) CR.SetCooldownTicked(self.key, self:GetChecked() and true or false) end)
+        cb:SetScript("OnEnter", function(self)
+          GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
+          GameTooltip:SetText(self.name)
+          GameTooltip:AddLine("Ticked: alert when it's ready.", 1, 1, 1, true)
+          GameTooltip:AddLine(self.who, 1, 1, 1, true)
+          GameTooltip:Show()
+        end)
+        cb:SetScript("OnLeave", GameTooltip_Hide)
+        cdChecks[i] = cb
+      end
+      cb.key, cb.name, cb.who = k.key, k.name, k.who
+      cb.label:SetText(k.name .. "  " .. k.who)
+      cb:SetChecked(CR.CooldownTicked(k.key))
+      cb:Show()
+    end
+    for i = #kinds + 1, #cdChecks do cdChecks[i]:Hide() end
+    cdNote:SetShown(#kinds == 0)
+    local rows = math.max(1, math.ceil(#kinds / 2))
+    win:SetHeight(win.contentH + rows * 26)
+  end)
 end
 
 function CR.SettingsSync()

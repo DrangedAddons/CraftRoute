@@ -34,6 +34,8 @@ CraftRoute turns the wow-professions.com Forever leveling guides into a live pla
 
 **Plan for the gear you want.** Tick target recipes (like the Wisdom's Leather set) and they slot into the route at the skill where you can make them.
 
+**Crafting cooldown alerts.** Mooncloth, transmutes, the Salt Shaker: a window at login shows which ones are ready on every character, and chat tells you when one comes off cooldown while you play. Only the ones a character has learned are listed, and you pick which ones alert in the settings (/cr cooldowns opens the window).
+
 **Smart tooltips.** Hover any material to see which steps need it, across every profession you've learned.
 
 **Your faction, your look.**

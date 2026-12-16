@@ -1,5 +1,13 @@
 # CraftRoute changelog
 
+## 1.39.0
+- Crafting cooldown alerts. Mooncloth, the transmutes (Arcanite, Legionite, the elemental ones), the Salt Shaker, and any other learned craft with a cooldown of 12 hours or more.
+  - Each character's cooldowns are saved when it logs in, so every character sees all of them. Only learned ones are tracked: a recipe you don't know, or the Salt Shaker without the item and Leatherworking 250, isn't listed.
+  - At login, a window lists them when one is ready: character (class colour), cooldown, Ready or the time left. Not on /reload.
+  - While you play, chat says when one comes off cooldown, on this character or another.
+  - Settings, Crafting cooldowns: the window at login on or off, and a tick for each cooldown your characters have (all ticked to start). Unticked ones don't alert and aren't in the window.
+  - /cr cooldowns opens the window.
+
 ## 1.38.0
 - Shift-right-click sends the materials straight to the chat you're in (party, raid, guild, whisper, say, a channel), no window and no Send buttons. A list too long for one message goes out as several, in order, without "(1/3)" numbering: the first starts "Black Dragonscale Helm needs:", the rest carry on the list.
 - Party, raid, guild and whispers get the messages 0.3 seconds apart. Say, yell and channels only take messages sent from the click itself, so they all go at once; if item info had to load first, it asks you to shift-right-click again.
