@@ -2,7 +2,7 @@
 ## Title: CraftRoute
 ## Notes: Profession leveling planner for WoW Forever - guide routes, target crafts, materials and Auctionator costs for every crafting profession plus Cooking, Fishing and First Aid.
 ## Author: Dranged + Lexible
-## Version: 1.39.0
+## Version: 1.40.0
 ## OptionalDeps: Auctionator, Syndicator, EllesmereUI, TrainerSpells, WaypointUI, Questie
 ## X-DrangedAddons-Games: _forever_
 ## SavedVariables: CraftRouteDB, ShoppingDockDB
@@ -36,6 +36,7 @@ TrainerSpellsData.lua
 Pricing.lua
 ChatMaterials.lua
 Cooldowns.lua
+TradeCheck.lua
 ShoppingDock.lua
 Inventory.lua
 CraftBatch.lua

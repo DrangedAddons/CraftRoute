@@ -36,6 +36,8 @@ CraftRoute turns the wow-professions.com Forever leveling guides into a live pla
 
 **Crafting cooldown alerts.** Mooncloth, transmutes, the Salt Shaker: a window at login shows which ones are ready on every character, and chat tells you when one comes off cooldown while you play. Only the ones a character has learned are listed, and you pick which ones alert in the settings (/cr cooldowns opens the window).
 
+**Enchanting trade check.** Keeps track of what each person trades you, across as many trades and as many people as it takes. When you enchant someone's item in the trade window, it shows whether they gave you all the materials, counting only what they traded you, never your own spares. Anything short gets a red warning before you press Trade. Once the enchant goes through, their record starts again. Log out still holding someone's materials and it asks whether to keep or clear them.
+
 **Smart tooltips.** Hover any material to see which steps need it, across every profession you've learned.
 
 **Your faction, your look.**

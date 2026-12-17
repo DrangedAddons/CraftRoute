@@ -166,6 +166,13 @@ local function Build()
     gossipCB:SetEnabled(not eui)
     gossipCB.label:SetTextColor(eui and 0.5 or 1, eui and 0.5 or 1, eui and 0.5 or 1)
   end)
+  Check("Check enchant materials in trades",
+    "Ticked, with Enchanting: the trade window shows what that person has traded you, and when you enchant "
+      .. "their item, whether they gave you all its materials. The enchant going through clears their record. "
+      .. "Logging out still holding someone's materials asks whether to keep or clear them. "
+      .. "(/cr trades lists the records.)",
+    function() return CraftRouteCharDB and CraftRouteCharDB.tradeCheck ~= false end,
+    function(v) CraftRouteCharDB.tradeCheck = v end)
   Check("Show professions I haven't learned",
     "Ticked, the profession pickers also offer professions this character doesn't have, so you can check "
       .. "their route and costs.",
@@ -328,6 +335,7 @@ local function Build()
     .. CR.ColorText("/cr all", "ffd100") .. "  the Materials window\n"
     .. CR.ColorText("/cr recipes", "ffd100") .. "  the recipe picker\n"
     .. CR.ColorText("/cr cooldowns", "ffd100") .. "  your characters' crafting cooldowns\n"
+    .. CR.ColorText("/cr trades", "ffd100") .. "  what people have traded you for enchants\n"
     .. CR.ColorText("/cr help", "ffd100") .. "  every command")
   y = y - math.max(80, tonumber(cmds:GetStringHeight()) or 80) - 16
 

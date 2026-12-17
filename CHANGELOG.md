@@ -1,5 +1,14 @@
 # CraftRoute changelog
 
+## 1.40.0
+- Enchanting trade check, for enchanters (Settings, General: "Check enchant materials in trades", on by default).
+  - Every completed trade adds what that person gave you (items and gold) to their record and takes off anything you handed back. Each person has their own record, so several people can trade materials before any enchant is done.
+  - While a trade is open, a line above the trade window shows what they've given you so far, this trade included.
+  - Cast an enchant on their item in the "will not be traded" slot and it checks the enchant's materials against their record only, never your bags. Green when it's all there; red with what's short and how much, plus a chat line and a sound, before you press Trade. Gold they paid is shown next to a shortfall.
+  - The enchant's trade completing clears their record, short or not. Cancelled trades count for nothing.
+  - Logging out still holding someone's materials: a Keep / Clear prompt during the logout countdown. An instant logout (inn, city) has no countdown, so the next login asks instead. Kept records get a chat reminder at the next login.
+  - /cr trades lists the records, /cr trades clear forgets them.
+
 ## 1.39.0
 - Crafting cooldown alerts. Mooncloth, the transmutes (Arcanite, Legionite, the elemental ones), the Salt Shaker, and any other learned craft with a cooldown of 12 hours or more.
   - Each character's cooldowns are saved when it logs in, so every character sees all of them. Only learned ones are tracked: a recipe you don't know, or the Salt Shaker without the item and Leatherworking 250, isn't listed.
