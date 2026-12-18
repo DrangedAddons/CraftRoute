@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.40.1
+- Shopping dock (ShoppingDock 0.16.2): Rescan list makes the scanned prices the list's expected prices, so they don't go stale.
+
 ## 1.40.0
 - Enchanting trade check, for enchanters (Settings, General: "Check enchant materials in trades", on by default).
   - Every completed trade adds what that person gave you (items and gold) to their record and takes off anything you handed back. Each person has their own record, so several people can trade materials before any enchant is done.
