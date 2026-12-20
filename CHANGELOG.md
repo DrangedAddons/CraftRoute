@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.41.0
+- Shopping dock (ShoppingDock 0.17.0): right-click an item in the auction house results for **Add to shopping list**, then pick a list.
+
 ## 1.40.2
 - Enchanting trade check: only enchant materials count. Food, water, gear and anything else traded isn't recorded, and old records drop it.
 - Characters without Enchanting record nothing and never get the logout or login prompt. Records left on such a character are cleared at login.
