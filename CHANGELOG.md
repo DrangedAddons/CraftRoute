@@ -1,5 +1,10 @@
 # CraftRoute changelog
 
+## 1.40.2
+- Enchanting trade check: only enchant materials count. Food, water, gear and anything else traded isn't recorded, and old records drop it.
+- Characters without Enchanting record nothing and never get the logout or login prompt. Records left on such a character are cleared at login.
+- Gold on its own no longer brings up the logout prompt.
+
 ## 1.40.1
 - Shopping dock (ShoppingDock 0.16.2): Rescan list makes the scanned prices the list's expected prices, so they don't go stale.
 

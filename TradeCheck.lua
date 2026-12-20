@@ -19,9 +19,35 @@ local SLOTS = 6         -- tradeable slots; 7 is "will not be traded", where enc
 local function On() return CraftRouteCharDB and CraftRouteCharDB.tradeCheck ~= false end
 local function Enchanter() return CR.skill and CR.skill.Enchanting ~= nil end
 
+-- Enchant materials: every reagent of an enchant (an Enchanting recipe cast on an item - not the
+-- rods, oils and wands it makes). Anything else traded (food, water, gear) isn't counted.
+local mats
+local function IsMat(id)
+  if not mats then
+    mats = {}
+    local p = CR.professions and CR.professions.Enchanting
+    for _, r in pairs(p and p.recipes or {}) do
+      if (r.item or 0) == 0 then
+        for _, rg in ipairs(r.reagents or {}) do mats[rg[1]] = true end
+      end
+    end
+  end
+  return mats[id] or false
+end
+
+-- Each person's record. (Anything that isn't an enchant material is dropped - older records
+-- kept everything.)
 local function Records()
   CraftRouteCharDB.tradeLedger = CraftRouteCharDB.tradeLedger or {}
-  return CraftRouteCharDB.tradeLedger
+  local t = CraftRouteCharDB.tradeLedger
+  for guid, rec in pairs(t) do
+    local any = (rec.money or 0) > 0
+    for id, n in pairs(rec.items or {}) do
+      if not IsMat(id) or n <= 0 then rec.items[id] = nil else any = true end
+    end
+    if not any then t[guid] = nil end
+  end
+  return t
 end
 
 local function ItemID(link) return link and tonumber(link:match("item:(%d+)")) end
@@ -47,10 +73,10 @@ local function Read()
   for i = 1, SLOTS do
     local _, _, n = GetTradeTargetItemInfo(i)
     local id = ItemID(GetTradeTargetItemLink and GetTradeTargetItemLink(i))
-    if id and n and n > 0 then cur.theirs[id] = (cur.theirs[id] or 0) + n end
+    if id and n and n > 0 and IsMat(id) then cur.theirs[id] = (cur.theirs[id] or 0) + n end
     local _, _, pn = GetTradePlayerItemInfo(i)
     local pid = ItemID(GetTradePlayerItemLink and GetTradePlayerItemLink(i))
-    if pid and pn and pn > 0 then cur.mine[pid] = (cur.mine[pid] or 0) + pn end
+    if pid and pn and pn > 0 and IsMat(pid) then cur.mine[pid] = (cur.mine[pid] or 0) + pn end
   end
   cur.theirMoney = GetTargetTradeMoney and tonumber(GetTargetTradeMoney()) or 0
   cur.myMoney = GetPlayerTradeMoney and tonumber(GetPlayerTradeMoney()) or 0
@@ -177,6 +203,7 @@ local SNAP = { "theirs", "mine", "theirMoney", "myMoney", "item", "enchant" }
 local function Commit(c)
   if c.done or not c.guid then return end
   c.done = true
+  if not (On() and Enchanter()) then return end   -- (no Enchanting, or the check is off: nothing kept)
   -- what was in the window when Trade was pressed (the slots can empty as the trade goes through)
   local t = { guid = c.guid, name = c.name, class = c.class }
   for _, k in ipairs(SNAP) do t[k] = c.snap and c.snap[k] or c[k] end
@@ -267,8 +294,10 @@ local function Holding()
   for _, rec in pairs(Records()) do
     local parts = {}
     for id, n in pairs(rec.items or {}) do if n > 0 then table.insert(parts, n .. "x " .. Link(id)) end end
-    if (rec.money or 0) > 0 then table.insert(parts, Money(rec.money)) end
-    if #parts > 0 then table.insert(lines, Named(rec.name, rec.class) .. ": " .. table.concat(parts, ", ")) end
+    if #parts > 0 then
+      if (rec.money or 0) > 0 then table.insert(parts, Money(rec.money)) end
+      table.insert(lines, Named(rec.name, rec.class) .. ": " .. table.concat(parts, ", "))
+    end
   end
   table.sort(lines)
   return #lines > 0 and lines or nil
@@ -309,6 +338,12 @@ logEv:SetScript("OnEvent", function(_, event, isLogin)
     if not isLogin or not (C_Timer and C_Timer.After) then return end
     C_Timer.After(6, function()
       CR.SafeCall(function()
+        if not next(CR.skill or {}) then return end   -- (professions not read yet: leave it)
+        if not Enchanter() then
+          -- (no Enchanting: nothing to hold materials for)
+          CraftRouteCharDB.tradeLedger, CraftRouteCharDB.tradeKept = nil, nil
+          return
+        end
         local lines = Holding()
         if not lines then
           CraftRouteCharDB.tradeKept = nil
@@ -324,7 +359,7 @@ logEv:SetScript("OnEvent", function(_, event, isLogin)
     return
   end
   -- the logout / quit countdown has started
-  if Holding() then
+  if Enchanter() and Holding() then
     CR.Print("You're logging out holding materials for enchants (/cr trades).")
     CR.SafeCall(Ask, "you're logging out holding materials for enchants.")
   end
