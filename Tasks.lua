@@ -464,6 +464,25 @@ local function RankOfCap(cap)
   return 4
 end
 
+local RANK_CAP = { 75, 150, 225, 300 }
+-- Professions whose trainers all teach the same recipes.
+local ONE_RANK = { ["First Aid"] = true, Cooking = true, Fishing = true }
+
+-- Trainers who teach a recipe learned at `learn`. None listed for its rank (every First Aid trainer
+-- is a Journeyman one): the next rank down that still teaches at that skill. Nobody: {} and who
+-- the guide names instead, if it does.
+local function RecipeTrainers(profName, learn)
+  learn = learn or 1
+  local first = RankFor(learn)
+  for rank = first, 1, -1 do
+    if rank < first and learn > RANK_CAP[rank] and not ONE_RANK[profName] then break end
+    local places = Nearest(Trainers(profName, rank))
+    if #places > 0 then return places end
+  end
+  local route = CR.Route(profName)
+  return {}, route and learn > RANK_CAP[3] and route.artisanTrainer or nil
+end
+
 -- The rank (skill needed, level) that raises skillName's max to cap, from its own route.
 local function RankTier(skillName, cap)
   local prof = CR.professions[skillName]
@@ -524,7 +543,10 @@ local function RecipeVendors(profName, spell)
 end
 
 local function KeyOf(st)
-  return string.format("%s:%s:%s:%s", st.kind or "?", tostring(st.from or 0), tostring(st.to or ""),
+  -- (the guide's own range: the plan's starts at your skill, and a step marked done came back at
+  -- the next skill point)
+  return string.format("%s:%s:%s:%s", st.kind or "?", tostring(st.stepFrom or st.from or 0),
+    tostring(st.stepTo or st.to or ""),
     (st.text or ""):sub(1, 48))
 end
 
@@ -818,7 +840,7 @@ end
 -- Where to get a pattern: the nearest trainer, else a vendor that sells it, else npc (the spec's
 -- spec.patternNpcs entry: who sells it when the recipe data doesn't say).
 local function PatternPlace(rprofName, r, npc)
-  if (r.src or ""):find("Trainer") then return Nearest(Trainers(rprofName, RankFor(CR.LearnAt(r))), 1)[1] end
+  if (r.src or ""):find("Trainer") then return (RecipeTrainers(rprofName, CR.LearnAt(r)))[1] end
   local places = Nearest(RecipeVendors(rprofName, r.spell), 1)
   if #places == 0 then places = Nearest(NpcsInText(CR.FactionText(r.src or "")), 1) end
   return places[1] or LinePlace(npc)
@@ -985,6 +1007,51 @@ local function SpecChain(spec, known, rprofName, Cond, checks)
   end
 end
 
+-- Where to buy the supplies you're short of: the nearest seller of each, one row per vendor with
+-- what they sell ("Emrul Riknussun (Hot Spices)"). The guide's sellers first, else Questie's. One
+-- with no known position is named in the step's text instead.
+local function SupplyPlaces(st, t)
+  local rows, byKey = {}, {}
+  local unplaced, bySellers = {}, {}   -- (items with the same sellers share a line)
+  local need = {}
+  for _, it in ipairs(st.has or {}) do need[it[1]] = it[2] end
+  for _, s in ipairs(st.supplies) do
+    local id, sellers = s[1], CR.FactionText(s[2] or "")
+    local _, bags = Owned(id)
+    if need[id] and bags < need[id] then
+      local place = Nearest(NpcsInText(sellers), 1)[1]
+      if not place and CR.HasVendorPlaces(id) then place = Nearest(VendorPlaces(id), 1)[1] end
+      if place then
+        local key = place.name .. ":" .. tostring(place.uiMapID)
+        local row = byKey[key]
+        if not row then
+          row = { place = place, items = {} }
+          byKey[key] = row
+          table.insert(rows, row)
+        end
+        table.insert(row.items, CR.ItemName(id))
+      elseif sellers ~= "" then
+        if not bySellers[sellers] then
+          bySellers[sellers] = {}
+          table.insert(unplaced, sellers)
+        end
+        table.insert(bySellers[sellers], CR.ItemName(id))
+      end
+    end
+  end
+  for _, sellers in ipairs(unplaced) do
+    t.text = t.text .. "\n\n" .. table.concat(bySellers[sellers], ", ") .. ": " .. sellers .. "."
+  end
+  local places = {}
+  for _, row in ipairs(rows) do
+    local p = {}   -- (a copy: Nearest's list is cached and shared)
+    for k, v in pairs(row.place) do p[k] = v end
+    p.name = p.name .. " (" .. table.concat(row.items, ", ") .. ")"
+    table.insert(places, p)
+  end
+  return places
+end
+
 -- The task for a train / guide step, or nil.
 function CR.StepTask(st, profName)
   -- One task object per plan step. The step table is new on every plan build, so bag
@@ -1051,10 +1118,12 @@ function CR.StepTask(st, profName)
       local pr = CR.professions[rprofName]
       local r = pr and pr.recipes[spell]
       local known = KnowsRecipe(rprofName, spell)
-      Obj(known == true, (RECIPE_WORD[rprofName] or "Recipe") .. ": " .. (r and r.name or ("recipe " .. spell))
-        .. (known == nil and Aside("open " .. rprofName .. " to check") or ""))
+      -- bought ahead: in your bags is enough here, its craft has a "learn it" step of its own
+      local bought = known ~= true and r and r.pattern and (CR.GetItemCount(r.pattern) or 0) > 0
+      Obj(known == true or bought, (RECIPE_WORD[rprofName] or "Recipe") .. ": " .. (r and r.name or ("recipe " .. spell))
+        .. (bought and Aside("in your bags") or known == nil and Aside("open " .. rprofName .. " to check") or ""))
       -- Pin to its nearest seller, Vendor / Buy for its recipe item
-      if r and known ~= true then
+      if r and known ~= true and not bought then
         t.checks[#t.checks].place = PatternPlace(rprofName, r)
         local item = recipeItems and recipeItems[spell]
         if item then t.checks[#t.checks].buy = { item = item, need = 1 } end
@@ -1206,9 +1275,10 @@ function CR.StepTask(st, profName)
     -- leveling that isn't crafting (fishing): done at the skill
     -- (a training / learning step's range only says when it applies - it's done once trained)
     -- (the solo Fishing guide's tips and shopping steps sit beside a "fish here" step over the
-    -- same range, so only the chosen spot is the fishing itself)
+    -- same range, so only the chosen spot is the fishing itself. A chosen step of a crafting
+    -- guide - supplies, plans, a quest - comes before the crafts that give its skill.)
     local activity = not st.trainCap and not st.learnStep
-      and ((st.yields and #st.yields > 0) or st.catches or st.chosen or st.gather or st.ownSkill == "Fishing")
+      and ((st.yields and #st.yields > 0) or st.catches or (st.chosen and skillName == "Fishing") or st.gather or st.ownSkill == "Fishing")
     if activity and st.to and st.to > (st.from or 0) then
       Cond(cur >= st.to, NeedLine(skillName, st.to, cur))
       -- over the guide's whole step (the plan's own range starts at your skill, so it'd never fill)
@@ -1217,7 +1287,7 @@ function CR.StepTask(st, profName)
       and not st.learnsRecipe then
       t.kind = "buy"
     end
-    t.places = Nearest(NpcsInText(text))
+    t.places = st.supplies and SupplyPlaces(st, t) or Nearest(NpcsInText(text))
     -- a spec checklist: its quest givers and recipe sellers
     if st.spec and st.spec.steps then t.places = {} end
     -- sold by supply vendors who stand next to these trainers - only when none of the vendors the
@@ -1301,10 +1371,11 @@ function CR.RecipeTask(st, profName)
   table.insert(t.checks, Check(cur >= learnAt, NeedLine(rprofName, learnAt, cur)))
   local src = r.src or ""
   if src:find("Trainer") then
-    t.text = "Learn it from a " .. rprofName .. " trainer."
+    local who
+    t.places, who = RecipeTrainers(rprofName, learnAt)
+    t.text = "Learn it from " .. (who or ("a " .. rprofName .. " trainer")) .. "."
     t.cost = TrainerCost(rprofName, r.spell)
     t.train = { recipe = r.name, spell = r.spell }   -- (a Train button while a trainer is open)
-    t.places = Nearest(Trainers(rprofName, RankFor(learnAt)))
   else
     t.text = (r.pattern and ("Get " .. r.pattern .. ". ") or "") .. CR.FactionText(src) .. "."
     t.places = Nearest(RecipeVendors(rprofName, r.spell))
@@ -1321,8 +1392,8 @@ end
 function CR.RecipeSource(profName, r)
   local src = r.src or ""
   if src:find("Trainer") then
-    return "Taught by " .. profName .. " trainers", Nearest(Trainers(profName, RankFor(CR.LearnAt(r)))),
-      TrainerCost(profName, r.spell)
+    local places, who = RecipeTrainers(profName, CR.LearnAt(r))
+    return "Taught by " .. (who or (profName .. " trainers")), places, TrainerCost(profName, r.spell)
   end
   local places = Nearest(RecipeVendors(profName, r.spell))
   if #places == 0 then places = Nearest(NpcsInText(CR.FactionText(src))) end
@@ -1340,10 +1411,14 @@ end
 -- tasks drop out.
 function CR.ActionSteps(entry, profName)
   local list = {}
+  local learning = {}   -- a recipe two steps craft is learned once, before the first
   for _, st in ipairs(entry and entry.plan.steps or {}) do
     if (st.kind == "craft" or st.kind == "extra" or st.kind == "target") and st.recipe then
       local rt = CR.RecipeTask(st, profName)
-      if rt then table.insert(list, { task = rt, kind = "task", from = st.from, planStep = st }) end
+      if rt and not learning[rt.key] then
+        learning[rt.key] = true
+        table.insert(list, { task = rt, kind = "task", from = st.from, planStep = st })
+      end
       table.insert(list, st)
     elseif st.kind == "train" or st.kind == "guide" then
       local t = CR.StepTask(st, profName)

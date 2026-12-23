@@ -11,6 +11,8 @@ CR.RegisterRoute("Enchanting", {
   source = "wow-professions.com (Forever)",
   routeEnd = 300,
   maxSkill = 300,
+  -- the only trainer for recipes above what the Expert trainers teach (225)
+  artisanTrainer = "Annora in Uldaman (back entrance)",
 
   tiers = {
     { name = "Apprentice", cap = 75,  skill = 0,   level = 0 },

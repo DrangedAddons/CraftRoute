@@ -1,5 +1,15 @@
 # CraftRoute changelog
 
+## 1.42.1
+
+- First Aid 90-150, the potion supplies step: a short title and description, and no "First Aid 150" line - the potions it's for are what get you there. It's done once you have the supplies.
+- The amounts on that step are what your remaining crafts still take, so they go down as you craft. Where pins the nearest vendor and says what they sell. The Minor Healing Potions supplies (1-75) work the same way.
+- The same wrong skill line is gone from the Blacksmithing plan and quest steps (Mithril Spurs, Thorium Leggings, Imperial Plate and the rest) and Smelt Dark Iron.
+- A "buy the plans" step ticks once the plans are in your bags.
+- Learn Silk Bandage had no trainer to pin. It now pins the nearest First Aid trainer. Fixed the same way: Cooking recipes at 175 and 200, and Enchanting recipes from 205 to 225. Enchants above 225 say they're from Annora in Uldaman.
+- A recipe the route uses in two steps in a row (Mageweave Bandage) is listed to learn once.
+- Marking a step as done sticks when your skill goes up.
+
 ## 1.42.0
 Routes updated to the 23 December guides:
 - **Tailoring**: 240-300 is now three choices. 240-250 Runecloth Gloves or Brightcloth Cloak; 250-270 Runecloth Headband (usually the cheapest), Cuffs, or Gloves then Shoulders; 270-300 Runecloth Shoulders or Wizardweave Turban, 68 crafts. Check your pick for 250-270, it's a new choice.

@@ -500,7 +500,7 @@ local function ClipStep(route, rprof, st, index, profName, cur, goal)
                 train = (st.trainCap or st.learnStep) and true or nil,
                 -- for the task cards (Tasks.lua)
                 trainCap = st.trainCap, learnStep = st.learnStep, book = st.book, quest = st.quest, questNpc = st.questNpc,
-                chosen = st.when ~= nil, ownSkill = st.skill, nearTrainer = st.nearTrainer, recipes = st.recipes, has = st.has, learns = st.learns, books = st.books, gather = st.gather, spec = st.spec, specPart = st.specPart,
+                chosen = st.when ~= nil, ownSkill = st.skill, nearTrainer = st.nearTrainer, recipes = st.recipes, has = st.has, supplies = st.supplies, learns = st.learns, books = st.books, gather = st.gather, spec = st.spec, specPart = st.specPart,
                 nodes = st.nodes, learnsRecipe = st.learnsRecipe, questName = st.questName, need = st.need,
                 optional = st.optional }
   if out.kind == "craft" then
@@ -552,6 +552,25 @@ local function CollectSteps(route, rprof, profName, cur, goal, picks)
         table.insert(out, e)
         if not e.train then table.insert(covered, { e.from, e.to }) end
       end
+    end
+  end
+  -- A step's vendor supplies (supplies = { {itemID, sellers}, ... }) are what the crafts it covers
+  -- still take. The amounts go down as you craft, so using them doesn't reopen the step.
+  for i = #out, 1, -1 do
+    local e = out[i]
+    if e.supplies then
+      local n = {}
+      for _, c in ipairs(out) do
+        local r = c.kind == "craft" and c.crafts and rprof.recipes[c.spell]
+        if r and c.stepFrom >= e.stepFrom and c.stepTo <= e.stepTo then
+          for _, rg in ipairs(r.reagents) do n[rg[1]] = (n[rg[1]] or 0) + rg[2] * c.crafts end
+        end
+      end
+      e.has = {}
+      for _, s in ipairs(e.supplies) do
+        if n[s[1]] then table.insert(e.has, { s[1], n[s[1]] }) end
+      end
+      if #e.has == 0 then table.remove(out, i) end
     end
   end
   if route.sequential or route.noAutoFill then return out end

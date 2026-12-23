@@ -4,6 +4,14 @@
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
+-- Who sells the potion supplies, as the guide lists them (the step card pins the nearest)
+local SPICES = "{H:Xen'to (Orgrimmar), Felicia Doan (Undercity) or Naal Mistrunner (Thunder Bluff)}{A:Edna Mullby "
+  .. "(Stormwind), Emrul Riknussun (Ironforge) or Mythrin'dir (Darnassus)}"
+local VIALS = "{H:Kor'geld (Orgrimmar), Felicia Doan (Undercity) or Mani Winterhoof (Thunder Bluff)}{A:Edna Mullby "
+  .. "(Stormwind), Gwina Stonebranch (Ironforge) or Mythrin'dir (Darnassus)}"
+local NOIR = "{H:Barkeep Morag (Orgrimmar)}{A:Roberto Pupellyverbos or Elly Langston (Stormwind), Bruuk Barleybeard "
+  .. "(Ironforge)} or Nixxrax Fillamug (Booty Bay)"
+
 CR.RegisterRoute("First Aid", {
   source = "wow-professions.com (Forever, 23 Dec 2026)",
   routeEnd = 300,
@@ -57,8 +65,10 @@ CR.RegisterRoute("First Aid", {
 
   steps = {
     { kind = "guide", from = 1, to = 75, when = { start = "potions" },
-      text = "Mild Spices come from Cooking supply vendors and Empty Vials from Alchemy supply vendors - "
-        .. "most trainers have both nearby." },
+      title = "Vendor supplies for the potions",
+      supplies = { { 2678 }, { 3371 } },
+      text = "Mild Spices are from Cooking supply vendors, Empty Vials from Alchemy supply vendors. Most trainers "
+        .. "have both nearby." },
     { from = 1,   to = 40,  spell = 3275,    crafts = 50, when = { start = "bandages" } },
     { from = 40,  to = 75,  spell = 3276,    crafts = 49, when = { start = "bandages" } },
     { from = 1,   to = 75,  spell = 1244431, crafts = 86, when = { start = "potions" } },
@@ -67,15 +77,9 @@ CR.RegisterRoute("First Aid", {
     { from = 90,  to = 115, spell = 3277,    crafts = 43, when = { j90 = "bandages" } },
     { from = 115, to = 150, spell = 3278,    crafts = 54, when = { j90 = "bandages" } },
     { kind = "guide", from = 90, to = 150, when = { j90 = "potions" },
-      has = { { 2678, 54 }, { 2692, 31 }, { 3372, 31 }, { 2723, 54 } },
-      text = "Get 54 Mild Spices, 31 Hot Spices, 31 Leaded Vials and 54 Bottles of Dalaran Noir. Starting zone "
-        .. "vendors don't sell Hot Spices or Leaded Vials, so buy them in a capital: spices from "
-        .. "{H:Xen'to (Orgrimmar), Felicia Doan (Undercity) or Naal Mistrunner (Thunder Bluff)}{A:Edna Mullby "
-        .. "(Stormwind), Emrul Riknussun (Ironforge) or Mythrin'dir (Darnassus)}, vials from {H:Kor'geld "
-        .. "(Orgrimmar), Felicia Doan (Undercity) or Mani Winterhoof (Thunder Bluff)}{A:Edna Mullby (Stormwind), "
-        .. "Gwina Stonebranch (Ironforge) or Mythrin'dir (Darnassus)}. Bottle of Dalaran Noir: {H:Barkeep Morag "
-        .. "(Orgrimmar)}{A:Roberto Pupellyverbos or Elly Langston (Stormwind), Bruuk Barleybeard (Ironforge)} or "
-        .. "Nixxrax Fillamug (Booty Bay)." },
+      title = "Vendor supplies for the potions",
+      supplies = { { 2678, SPICES }, { 2723, NOIR }, { 2692, SPICES }, { 3372, VIALS } },
+      text = "Buy these in a capital. Starting zone vendors don't sell Hot Spices or Leaded Vials." },
     { from = 90,  to = 125, spell = 1259342, crafts = 54, when = { j90 = "potions" } },
     { from = 125, to = 150, spell = 1244433, crafts = 31, when = { j90 = "potions" } },
     { from = 150, to = 180, spell = 7928,    crafts = 47 },
