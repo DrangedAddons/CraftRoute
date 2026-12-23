@@ -133,11 +133,20 @@ local function RouteChoice(route, key)
   return chosen
 end
 
-local function StepActive(route, step)
+-- Every choice's pick at once, for a plan build: each step asks, and the picks can't change during it.
+local function Picks(route)
+  local picks = {}
+  for _, c in ipairs(route.choices or {}) do picks[c.key] = RouteChoice(route, c.key) end
+  return picks
+end
+
+-- picks: from Picks (looked up one at a time without it)
+local function StepActive(route, step, picks)
   if not FactionOK(step) then return false end
   if not step.when then return true end
   for key, opt in pairs(step.when) do
-    local picked = RouteChoice(route, key)
+    local picked = picks and picks[key]
+    if picked == nil then picked = RouteChoice(route, key) end
     if type(opt) == "table" then
       local hit = false
       for _, o in ipairs(opt) do if o == picked then hit = true end end
@@ -534,10 +543,10 @@ end
 
 -- Collect the route steps still ahead (clipped to the goal unless the route is followed in
 -- order), scaled for partial progress, plus auto-fill for gaps in single-skill crafting routes.
-local function CollectSteps(route, rprof, profName, cur, goal)
+local function CollectSteps(route, rprof, profName, cur, goal, picks)
   local out, covered = {}, {}
   for i, st in ipairs(route.steps) do
-    if StepActive(route, st) then
+    if StepActive(route, st, picks) then
       local e = ClipStep(route, rprof, st, i, profName, cur, goal)
       if e then
         table.insert(out, e)
@@ -566,10 +575,11 @@ end
 
 -- A step's conditions other than `key` all match your picks (a choice inside another: Mining's
 -- 1-65 zones only count while "mine" is picked).
-local function OthersMatch(route, st, key)
+local function OthersMatch(route, st, key, picks)
   for k, opt in pairs(st.when) do
     if k ~= key then
-      local picked = RouteChoice(route, k)
+      local picked = picks[k]
+      if picked == nil then picked = RouteChoice(route, k) end
       if type(opt) == "table" then
         local hit = false
         for _, o in ipairs(opt) do if o == picked then hit = true end end
@@ -592,26 +602,28 @@ end
 
 -- Where the guide offers alternatives ("do A or B"), returns a header row plus one row per
 -- option with a short material summary. Only the picked option's steps go into the plan.
-local function ForkEvents(route, rprof, profName, cur, goal)
+local function ForkEvents(route, rprof, profName, cur, goal, picks)
   local out = {}
   -- Clip each choice-step once. The loops below only read the result.
-  local clipped = {}
+  -- Only the ones still ahead: { step, clipped, index }, in route order.
+  local ahead = {}
   for i, st in ipairs(route.steps) do
     if st.when and FactionOK(st) then
-      clipped[i] = ClipStep(route, rprof, st, i, profName, cur, goal) or false
+      local e = ClipStep(route, rprof, st, i, profName, cur, goal)
+      if e then table.insert(ahead, { st = st, e = e, i = i }) end
     end
   end
   for ci, c in ipairs(route.choices or {}) do
     -- The fork shows while any of its steps is still ahead.
     local lo, hi, firstIndex, skillName
-    for i, st in ipairs(route.steps) do
-      if st.when and st.when[c.key] and FactionOK(st) and OthersMatch(route, st, c.key) then
-        local e = clipped[i]
-        if e then
-          lo, hi = min(lo or e.from, e.from), max(hi or e.to, e.to)
-          firstIndex = firstIndex or i
-          skillName = skillName or e.skill
-        end
+    local mine = {}   -- this choice's steps (any option)
+    for _, a in ipairs(ahead) do
+      if a.st.when[c.key] and OthersMatch(route, a.st, c.key, picks) then
+        local e = a.e
+        table.insert(mine, a)
+        lo, hi = min(lo or e.from, e.from), max(hi or e.to, e.to)
+        firstIndex = firstIndex or a.i
+        skillName = skillName or e.skill
       end
     end
     -- Once you're past the part where the options differ (e.g. both leatherworking 1-45 paths end
@@ -621,9 +633,9 @@ local function ForkEvents(route, rprof, profName, cur, goal)
       for _, o in ipairs(c.options) do
         if FactionOK(o) then
           local parts = {}
-          for i, st in ipairs(route.steps) do
-            if st.when and OptionMatches(st.when[c.key], o.key) and FactionOK(st) and clipped[i]
-              and OthersMatch(route, st, c.key) then
+          for _, a in ipairs(mine) do
+            local st = a.st
+            if OptionMatches(st.when[c.key], o.key) then
               table.insert(parts, st.spell and ("s" .. st.spell) or ("g" .. tostring(st.text)))
             end
           end
@@ -634,7 +646,7 @@ local function ForkEvents(route, rprof, profName, cur, goal)
       if distinct < 2 then lo = nil end
     end
     if lo then
-      local picked = RouteChoice(route, c.key)
+      local picked = picks[c.key]
       -- (forks starting at the same skill keep the route's choice order, each with its options
       -- right under it: options step 0.001, choices 0.02 apart)
       local base = route.sequential and (firstIndex - 0.5) or (lo - 0.6 + (ci - 1) * 0.02)
@@ -649,16 +661,15 @@ local function ForkEvents(route, rprof, profName, cur, goal)
           -- crafts: what this option has you make (shown as the option itself, in route order)
           local net, cost, unpriced, catch, crafts = {}, 0, false, {}, {}
           local unpricedN = 0
-          for i, st in ipairs(route.steps) do
-            if st.when and OptionMatches(st.when[c.key], o.key) and FactionOK(st)
-              and OthersMatch(route, st, c.key) then
-              local e = clipped[i]
-              if e and e.kind == "craft" then
+          for _, a in ipairs(mine) do
+            local st, e = a.st, a.e
+            if OptionMatches(st.when[c.key], o.key) then
+              if e.kind == "craft" then
                 local r = rprof.recipes[e.spell]
                 table.insert(crafts, { recipe = r, n = e.crafts, estimated = e.estimated })
                 for _, rg in ipairs(r.reagents) do net[rg[1]] = (net[rg[1]] or 0) + rg[2] * e.crafts end
                 if r.item > 0 then net[r.item] = (net[r.item] or 0) - e.crafts * r.makes end
-              elseif e then
+              else
                 for _, it in ipairs(e.items) do net[it[1]] = (net[it[1]] or 0) + it[2] end
                 for _, it in ipairs(e.yields) do table.insert(catch, { id = it[1], n = it[2] }) end
                 for _, id in ipairs(st.catches or {}) do table.insert(catch, { id = id }) end
@@ -697,8 +708,9 @@ function CR.BuildPlan(profName, cur, goal)
   }
 
   local events = {}
-  for _, st in ipairs(CollectSteps(route, prof, profName, cur, goal)) do table.insert(events, st) end
-  for _, e in ipairs(ForkEvents(route, prof, profName, cur, goal)) do table.insert(events, e) end
+  local picks = Picks(route)
+  for _, st in ipairs(CollectSteps(route, prof, profName, cur, goal, picks)) do table.insert(events, st) end
+  for _, e in ipairs(ForkEvents(route, prof, profName, cur, goal, picks)) do table.insert(events, e) end
 
   local targets = route.sequential and {} or CR.ActiveTargets(prof.name)
   for _, t in ipairs(targets) do
@@ -863,7 +875,7 @@ function CR.BuildPlan(profName, cur, goal)
   if not route.sequential then
     local finishes = {}   -- passed steps still short, in guide order
     for _, st in ipairs(route.steps) do
-      local r = st.spell and st.crafts and StepActive(route, st) and (st.from or 0) <= cur and prof.recipes[st.spell]
+      local r = st.spell and st.crafts and (st.from or 0) <= cur and StepActive(route, st, picks) and prof.recipes[st.spell]
       if r and r.item and r.item > 0 then
         -- how many later steps (still ahead) use, and where the first of them starts
         local later, started = 0, false

@@ -1,11 +1,11 @@
 -- First Aid route transcribed from wow-professions.com's WoW Forever First Aid guide
--- (https://www.wow-professions.com/forever/first-aid-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/first-aid-leveling-guide, live data, as of 23 Dec 2026).
 -- In Forever, First Aid also makes the healing potions that used to be Alchemy recipes.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
 CR.RegisterRoute("First Aid", {
-  source = "wow-professions.com (Forever, 12 Dec 2026)",
+  source = "wow-professions.com (Forever, 23 Dec 2026)",
   routeEnd = 300,
   maxSkill = 300,
 
@@ -18,7 +18,8 @@ CR.RegisterRoute("First Aid", {
       recipes = { 7929, 10840 },   -- Manual: Heavy Silk Bandage, Manual: Mageweave Bandage
       text = "Buy and read 'Expert First Aid - Under Wraps' (skill 125, no level needed) from "
         .. "{H:Balai Lok'Wein, Dustwallow Marsh}{A:Deneb Walker, Arathi Highlands}. Buy Manual: Heavy Silk "
-        .. "Bandage and Manual: Mageweave Bandage there too (or on the AH)." },
+        .. "Bandage and Manual: Mageweave Bandage there too (or on the AH). The three cost 1 gold, 22 silver and "
+        .. "50 silver." },
     { name = "Artisan",    cap = 300, skill = 225, level = 35, quest = "Triage",
       questNpc = "{H:Doctor Gregory Victor}{A:Doctor Gustaf VanHowzen}",
       has = { { 4338, 90 }, { 14047, 70 } },   -- Mageweave, Runecloth: the doctor teaches the next bandages
@@ -26,7 +27,8 @@ CR.RegisterRoute("First Aid", {
         .. "{H:Doctor Gregory Victor at Hammerfall, Arathi Highlands: turn left as you walk in, he is in the "
         .. "building on the left just past the entrance}{A:Doctor Gustaf VanHowzen at Theramore, Dustwallow "
         .. "Marsh: in the main keep (not the tower), go in, turn right, then left, he is in the corner room}. "
-        .. "If someone else is doing it he sometimes won't offer it - wait and talk to him again."
+        .. "He shows no exclamation mark at a high level unless low-level quest tracking is on. If someone else "
+        .. "is doing the quest, wait until they finish."
         .. "\n\nBring the cloth for the rest of the route (about 90 Mageweave and 70 Runecloth) - the doctor "
         .. "teaches the next three bandages. Allow 10 minutes: use the doctor's Triage Bandages, heal the "
         .. "critical patients first, and turn in as soon as 15 are saved." },

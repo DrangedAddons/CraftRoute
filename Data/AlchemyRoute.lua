@@ -1,5 +1,5 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Alchemy guide
--- (https://www.wow-professions.com/forever/alchemy-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/alchemy-leveling-guide, live data, as of 23 Dec 2026).
 -- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
 -- 225-240 can also be levelled with a transmute (1 hour cooldown, one point each) - a choice.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
@@ -39,6 +39,10 @@ CR.RegisterRoute("Alchemy", {
       { key = "potions", label = "Nature Protection Potion, then Elixir of Greater Intellect" },
       { key = "irongold", label = "Transmute: Iron to Gold (1 hour cooldown)" },
       { key = "truesilver", label = "Transmute: Mithril to Truesilver (1 hour cooldown)" },
+    }},
+    { key = "a265", label = "265-300", options = {
+      { key = "defense", label = "Elixir of Greater Defense" },
+      { key = "stoneshield", label = "Greater Defense, then Greater Stoneshield Potion (AH recipe, saves 29 Sungrass)" },
     }},
   },
 
@@ -91,9 +95,14 @@ CR.RegisterRoute("Alchemy", {
     { from = 240, to = 250, spell = 11467,   crafts = 10 },
     { from = 250, to = 260, spell = 17551,   crafts = 47, note = "Makes 2 each - keep them all, you need 88 at 265" },
     { from = 260, to = 265, spell = 11467,   crafts = 9 },
-    { from = 265, to = 300, spell = 17554,   crafts = 44,
+    { from = 265, to = 300, spell = 17554,   crafts = 44, when = { a265 = "defense" },
       note = "Recipe: Elixir of Superior Defense teaches it - from {H:Kor'geld, Orgrimmar}{A:Soolie Berryfizz, "
         .. "Ironforge}. Yellow from 280 - you might need a few more" },
+    { from = 265, to = 280, spell = 17554,   crafts = 15, when = { a265 = "stoneshield" },
+      note = "Recipe: Elixir of Superior Defense teaches it - from {H:Kor'geld, Orgrimmar}{A:Soolie Berryfizz, "
+        .. "Ironforge}" },
+    { from = 280, to = 300, spell = 17570,   crafts = 21, when = { a265 = "stoneshield" },
+      note = "Recipe: Greater Stoneshield Potion from the AH" },
     { kind = "guide", optional = true, from = 275, to = 300, recipes = { 17187 },
       title = "Learn Transmute: Arcanite",
       text = "If you bought Recipe: Transmute Arcanite from Alchemist Pestlezugg in Tanaris, learn it now. Not "

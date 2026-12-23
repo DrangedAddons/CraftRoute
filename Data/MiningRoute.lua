@@ -1,5 +1,5 @@
 -- Mining route from wow-professions.com's Forever Mining guide
--- (https://www.wow-professions.com/forever/mining-leveling-guide, as of 12 Dec 2026 - the live
+-- (https://www.wow-professions.com/forever/mining-leveling-guide, as of 23 Dec 2026 - the live
 -- Forever guide, no longer the beta one).
 -- 1-175 is a choice: smelt bought ore (crafts, from MiningRecipes.lua) or mine. Smelting covers
 -- Copper, Tin, Bronze and Silver to 120, Iron 125-138 and Gold 155-175; it still mines 120-125 and
@@ -78,7 +78,8 @@ table.insert(steps, { kind = "guide", from = 1, to = 65, items = { { PICK, 1 } }
 
 -- smelting: the guide's counts (Copper Bars kept for the Bronze, all the Tin Bars go into it)
 table.insert(steps, { from = 1, to = 65, spell = 2657, crafts = 140, when = { method = "smelt" },
-  note = "Keep 70 Copper Bars for the Bronze" })
+  note = "Keep 70 Copper Bars for the Bronze. Smelting Pants (Gilnid, The Deadmines) make Copper, Tin, Bronze and "
+    .. "Silver take 25% less time to smelt" })
 table.insert(steps, { from = 65, to = 75, spell = 3304, crafts = 70, when = { method = "smelt" },
   note = "Make all 70 - every Tin Bar goes into Bronze" })
 table.insert(steps, { from = 75, to = 105, spell = 2659, crafts = 70, when = { method = "smelt" } })

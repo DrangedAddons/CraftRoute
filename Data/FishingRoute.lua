@@ -1,5 +1,5 @@
 -- Fishing route transcribed from wow-professions.com's WoW Forever Fishing guide
--- (https://www.wow-professions.com/forever/fishing-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/fishing-leveling-guide, live data, as of 23 Dec 2026).
 -- Fishing has no recipes: every step is an instruction ("guide" step). items = things to buy.
 -- "Fish in one of these places" bands are choices, so you pick the spot that suits you.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.

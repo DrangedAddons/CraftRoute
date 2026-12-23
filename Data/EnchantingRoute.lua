@@ -1,5 +1,5 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Enchanting guide
--- (https://www.wow-professions.com/forever/enchanting-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/enchanting-leveling-guide, live data, as of 23 Dec 2026).
 -- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...

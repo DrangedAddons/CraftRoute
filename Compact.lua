@@ -323,7 +323,7 @@ local function SellValue(r)
   -- GetItemInfo on a cache miss asks the client to load the item. The profit sort walks
   -- every recipe; skip the ask when the client hasn't seen this item yet.
   local cached = not (C_Item and C_Item.IsItemDataCachedByID) or C_Item.IsItemDataCachedByID(r.item)
-  local vendor = cached and GetItemInfo and select(11, GetItemInfo(r.item))
+  local vendor = cached and select(11, CR.GetItemInfo(r.item))
   if type(vendor) == "number" and vendor > 0 then return vendor * makes, "vendor" end
   return nil
 end

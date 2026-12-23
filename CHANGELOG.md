@@ -1,5 +1,20 @@
 # CraftRoute changelog
 
+## 1.42.0
+Routes updated to the 23 December guides:
+- **Tailoring**: 240-300 is now three choices. 240-250 Runecloth Gloves or Brightcloth Cloak; 250-270 Runecloth Headband (usually the cheapest), Cuffs, or Gloves then Shoulders; 270-300 Runecloth Shoulders or Wizardweave Turban, 68 crafts. Check your pick for 250-270, it's a new choice.
+- **Leatherworking**: added Tooled Leather Boots for 235-265 and Tooled Leather Crown for 265-300. Blue Suede Shoulders is gone from the guide, so it's gone here; if you had it picked, you're back on Runic Leather Headbands. New notes on when each pattern is worth buying, and on Thick Armor Kits at 185-205.
+- **Alchemy**: 265-300 can switch to Greater Stoneshield Potion at 280, which saves 29 Sungrass.
+- **First Aid, Herbalism, Mining**: new tips (Triage quest marker, manual prices, herb skill requirements, Smelting Pants).
+
+Performance:
+- Casting spells no longer recalculates your routes. Every cast used to, in combat too, with the trackers or loot feed counts redrawing each time.
+- Entering or leaving combat, trading and the profession window updating redraw without recalculating.
+- Working out a route is faster, up to twice as fast or more for the professions with many choices.
+- The loot feed counts are only worked out when there's loot on screen.
+
+Fixed:
+- Sorting by profit now uses the vendor price for items never seen on the auction house. It was skipping them.
 ## 1.41.0
 - Shopping dock (ShoppingDock 0.17.0): right-click an item in the auction house results for **Add to shopping list**, then pick a list.
 

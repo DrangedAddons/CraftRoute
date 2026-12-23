@@ -1,5 +1,5 @@
 -- Combined route transcribed from wow-professions.com's WoW Forever Fishing and Cooking guide
--- (https://www.wow-professions.com/forever/fishing-and-cooking-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/fishing-and-cooking-leveling-guide, live data, as of 23 Dec 2026).
 -- Followed in order (sequential): each step belongs to one skill and disappears once that skill
 -- passes its end. Fishing steps "yield" the fish the guide says you'll catch; cooking steps use
 -- them up, so the materials list only shows fish you're short of. Cook counts without a number

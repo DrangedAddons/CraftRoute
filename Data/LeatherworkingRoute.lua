@@ -1,5 +1,5 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Leatherworking guide
--- (https://www.wow-professions.com/forever/leatherworking-leveling-guide, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/leatherworking-leveling-guide, as of 23 Dec 2026).
 -- Reagents per craft come from the recipe database; only skill ranges + craft counts live here.
 -- Steps, counts and choices follow the guide exactly - re-check it when the guide is updated.
 -- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
@@ -129,14 +129,15 @@ CR.RegisterRoute("Leatherworking", {
     }},
     { key = "a235", label = "235-265", options = {
       { key = "shoes", label = "Blue Suede Shoes (pattern from the AH)" },
+      { key = "boots", label = "Wicked Leather Gauntlets, then Tooled Leather Boots (vendor and AH patterns)" },
       { key = "gauntlets", label = "Wicked Leather Gauntlets (vendor pattern)" },
     }},
     { key = "a265", label = "265-300", options = {
       { key = "headband", label = "Only Runic Leather Headbands" },
       { key = "chimeric", label = "Chimeric Vest (Tribal only, AH pattern)" },
+      { key = "crown", label = "Tooled Leather Crown (AH pattern)" },
       { key = "tooled", label = "Tooled Leather Bracers (AH pattern)" },
       { key = "bracers", label = "Blue Suede Bracers (AH pattern)" },
-      { key = "shoulders", label = "Blue Suede Shoulders (AH pattern)" },
       { key = "hat", label = "Blue Suede Hat (needs a Sewing Machine)" },
     }},
   },
@@ -185,7 +186,11 @@ CR.RegisterRoute("Leatherworking", {
     { from = 175, to = 185, spell = 6661,  crafts = 10, when = { e175 = "harness" } },
     { from = 175, to = 185, spell = 10487, crafts = 10, when = { e175 = "kits" },
       note = "Orange until 195, but switch to the Nightscape Headbands at 185 - they vendor for more" },
-    { from = 185, to = 205, spell = 10507, crafts = 22 },
+    { from = 185, to = 205, spell = 10507, crafts = 22,
+      note = "Mystic or Forceful Thick Armor Kits also work, but cost more and don't vendor - only if they sell on "
+        .. "the AH. Forceful pattern: {H:Pawani, The Barrens}{A:Daniel Stitchsong, Redridge Mountains}, for "
+        .. "Merchant's Favor. Mystic pattern: Molkar, Desolace, for Carved Centaur Totems, Honored with the "
+        .. "Gelkis" },
 
     -- Artisan (205-300)
     { from = 205, to = 235, spell = 10548, crafts = 36,
@@ -241,18 +246,26 @@ CR.RegisterRoute("Leatherworking", {
       text = "Working Overtime Legacy Perk: the craft counts are for characters without it. With it, yellow "
         .. "and green steps need fewer crafts - buy their materials in smaller batches and stop at the next step." },
     { from = 235, to = 265, spell = 1255048, crafts = 36, when = { a235 = "shoes" },
-      note = "Pattern: Blue Suede Shoes from the AH - worth it under 13 gold, the shoes vendor for much more "
-        .. "than the gauntlets" },
+      note = "Pattern: Blue Suede Shoes from the AH - worth it under 13 gold and if it's cheaper than the Tooled "
+        .. "Leather Boots one. The shoes vendor for much more than the gauntlets" },
+    { from = 235, to = 240, spell = 19049, crafts = 5, when = { a235 = "boots" },
+      note = "Pattern from {H:Werg Thickblade, Tirisfal Glades}{A:Leonard Porter, Western Plaguelands}" },
+    { from = 240, to = 265, spell = 1255042, crafts = 27, when = { a235 = "boots" },
+      note = "Pattern: Tooled Leather Boots from the AH - worth it under 13 gold and if it's cheaper than the Blue "
+        .. "Suede Shoes one. The boots vendor for much more than the gauntlets" },
     { from = 235, to = 265, spell = 19049, crafts = 36, when = { a235 = "gauntlets" },
       note = "Pattern from {H:Werg Thickblade, Tirisfal Glades}{A:Leonard Porter, Western Plaguelands}" },
     -- 265-300: Pattern: Runic Leather Headband from Jase Farlane, Light's Hope Chapel, for every option but
-    -- the Chimeric Vest; the others are AH patterns
+    -- the Chimeric Vest and Tooled Leather Crown; the others are AH patterns
     { from = 265, to = 300, spell = 19082, crafts = 49, when = { a265 = "headband" },
       note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands. Yellow from 285, green "
         .. "from 295 - you might need a few more" },
     { from = 265, to = 300, spell = 19081, crafts = 49, when = { a265 = "chimeric" },
-      note = "Tribal Leatherworkers only. Worth it if Chimera Leather is under half the price of Rugged "
-        .. "Leather - short of 490, make Runic Leather Headbands for the rest. You might need a few more" },
+      note = "Tribal Leatherworkers only. Worth it if Chimera Leather is cheaper than Rugged Leather - "
+        .. "short of 490, make Tooled Leather Crowns or Runic Leather Headbands for the rest. You might need a few "
+        .. "more" },
+    { from = 265, to = 300, spell = 1255025, crafts = 49, when = { a265 = "crown" },
+      note = "Pattern from the AH - worth it under the price of 300 Runecloth. You might need a few more" },
     { from = 265, to = 270, spell = 19082, crafts = 5,  when = { a265 = "tooled" },
       note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
     { from = 270, to = 300, spell = 1255022, crafts = 36, when = { a265 = "tooled" },
@@ -261,11 +274,6 @@ CR.RegisterRoute("Leatherworking", {
       note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
     { from = 275, to = 300, spell = 1255019, crafts = 27, when = { a265 = "bracers" },
       note = "Pattern from the AH - worth it under the price of 280 Rugged Leather" },
-    { from = 265, to = 290, spell = 1255026, crafts = 31, when = { a265 = "shoulders" },
-      note = "Pattern from the AH - worth it under the price of 120 Rugged Leather" },
-    { from = 290, to = 300, spell = 19082, crafts = 27, when = { a265 = "shoulders" },
-      note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands. Yellow from 285, green "
-        .. "from 295 - you might need a few more" },
     { from = 265, to = 280, spell = 19082, crafts = 15, when = { a265 = "hat" },
       note = "Pattern from Jase Farlane, Light's Hope Chapel, Eastern Plaguelands" },
     { from = 280, to = 300, spell = 1255017, crafts = 20, when = { a265 = "hat" },

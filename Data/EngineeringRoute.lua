@@ -1,5 +1,5 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Engineering guide
--- (https://www.wow-professions.com/forever/engineering-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/engineering-leveling-guide, live data, as of 23 Dec 2026).
 -- Craft counts are the guide's, for players without the Working Overtime Legacy Perk.
 -- Powders, bolts, tubes and frames are Engineering recipes, so shortfalls become extra crafts.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
@@ -65,7 +65,7 @@ CR.RegisterRoute("Engineering", {
     text = "To switch, unlearn Engineering in the Skills tab of your character window - you lose every "
       .. "recipe and all your skill. Level it back to 200, then read Soothsaying for Dummies in a hut at "
       .. "Steamwheedle Port, Tanaris. Then do the other specialization's quest (pick it below)." },
-  source = "wow-professions.com (Forever, 12 Dec 2026)",
+  source = "wow-professions.com (Forever, 23 Dec 2026)",
   routeEnd = 300,
   maxSkill = 300,
 

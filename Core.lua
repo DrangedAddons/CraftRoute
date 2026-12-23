@@ -744,6 +744,16 @@ end
 ---------------------------------------------------------------------------
 function CR.OnChange(fn) table.insert(CR.callbacks, fn) end
 
+-- A spell that's one of the professions' recipes (any of them, learned or not)?
+function CR.IsRecipeSpell(spell)
+  -- (a spell ID the game keeps secret in combat can't be looked up - and is no craft)
+  if type(spell) ~= "number" or (issecretvalue and issecretvalue(spell)) then return false end
+  for _, p in pairs(CR.professions) do
+    if p.recipes and p.recipes[spell] then return true end
+  end
+  return false
+end
+
 -- opts.keepLive / keepPlan / keepLocations: this notify must not throw away a
 -- scan or a plan the caller just built. opts.skipCompact: the profession tab
 -- already redrew. A second caller that needs a fresh plan clears those flags.

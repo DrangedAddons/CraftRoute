@@ -2322,16 +2322,22 @@ for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_
                      "REPLACE_ENCHANT", "PLAYER_EQUIPMENT_CHANGED",
                      "TRADE_SHOW", "TRADE_CLOSED", "TRADE_TARGET_ITEM_CHANGED" }) do
   if not (C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(e)) then
-    pcall(ev.RegisterEvent, ev, e)
+    -- (spell casts: yours only - everyone's in a raid fight otherwise)
+    if e:find("^UNIT_") and ev.RegisterUnitEvent then pcall(ev.RegisterUnitEvent, ev, e, "player")
+    else pcall(ev.RegisterEvent, ev, e) end
   end
 end
-ev:SetScript("OnEvent", function(_, event, unit)
+-- What these change is on screen (buttons, the enchant target, the cast bar), not in the route: the
+-- plan and the material counts stay. Skill, bag and recipe changes come with events of their own.
+local KEEP = { keepPlan = true, keepLocations = true }
+local KEEP_LIVE = { keepPlan = true, keepLocations = true, keepLive = true }
+ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
   if (event:find("^UNIT_") and unit ~= "player") then return end
   -- combat: hide the secure covers now (the last moment they can be), keep them hidden until it ends
   if event == "PLAYER_REGEN_DISABLED" then CR.HideSecureEnchantButtons(); CR.inCombat = true end
   if event == "PLAYER_REGEN_ENABLED" then CR.inCombat = false end
   if event == "REPLACE_ENCHANT" then
-    if C_Timer then C_Timer.After(0, CR.NotifyChanged) end   -- status line: "click to replace"
+    if C_Timer then C_Timer.After(0, function() CR.NotifyChanged(KEEP_LIVE) end) end   -- status line: "click to replace"
     return
   end
   -- trading: the enchant target box offers only the trade window's "Will not be traded" item
@@ -2340,8 +2346,8 @@ ev:SetScript("OnEvent", function(_, event, unit)
     CR.CheckTradeItem(event ~= "TRADE_TARGET_ITEM_CHANGED")
     -- the link can land a moment after the event: look again
     if C_Timer then
-      C_Timer.After(0.3, function() if CR.CheckTradeItem() then CR.NotifyChanged() end end)
-      C_Timer.After(1, function() if CR.CheckTradeItem() then CR.NotifyChanged() end end)
+      C_Timer.After(0.3, function() if CR.CheckTradeItem() then CR.NotifyChanged(KEEP_LIVE) end end)
+      C_Timer.After(1, function() if CR.CheckTradeItem() then CR.NotifyChanged(KEEP_LIVE) end end)
     end
   end
   if event:find("^MERCHANT_") then
@@ -2349,9 +2355,19 @@ ev:SetScript("OnEvent", function(_, event, unit)
     ScanMerchant()
     CR.RefreshBuyPop()
   end
-  if event:find("^UNIT_SPELLCAST") and CR.craftPanel then
-    CR.SafeCall(CR.craftPanel.UpdateCast, CR.craftPanel, event)
-    if event == "UNIT_SPELLCAST_START" then return end   -- nothing else changes until it finishes
+  if event:find("^UNIT_SPELLCAST") then
+    if CR.craftPanel then CR.SafeCall(CR.craftPanel.UpdateCast, CR.craftPanel, event) end
+    -- Only a craft finishing matters here: fighting casts used to rebuild every route, each one.
+    if event == "UNIT_SPELLCAST_START" or not CR.IsRecipeSpell(spellID) then return end
+    CR.NotifyChanged()
+    return
   end
-  CR.NotifyChanged()
+  if event == "TRADE_SKILL_LIST_UPDATE" or event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED"
+    or event == "TRADE_SHOW" or event == "TRADE_CLOSED" or event == "TRADE_TARGET_ITEM_CHANGED" then
+    CR.NotifyChanged(KEEP_LIVE)
+  elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_CLOSE" or event == "MERCHANT_CLOSED" then
+    CR.NotifyChanged(KEEP)
+  else
+    CR.NotifyChanged()
+  end
 end)

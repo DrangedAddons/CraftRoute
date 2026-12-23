@@ -1,7 +1,7 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Tailoring guide
--- (https://www.wow-professions.com/forever/tailoring-leveling-guide, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/tailoring-leveling-guide, as of 23 Dec 2026).
 -- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
--- 280-300 depends on which world drop pattern you can get, so that's a choice between the two.
+-- 270-300 depends on which world drop pattern you can get, so that's a choice between the two.
 -- The guide's Loom recipes (Cenarion Circle, 285-300) aren't modelled: they need a Loom someone
 -- else placed, and the guide has nothing for 280-285 on that path.
 -- Bolts are Tailoring recipes, so any bolts you're short of are added as extra crafts.
@@ -43,12 +43,17 @@ CR.RegisterRoute("Tailoring", {
       { key = "bags", label = "Red Mageweave Bags" },
       { key = "belt", label = "Runecloth Belts" },
     }},
-    { key = "a240", label = "240-280", options = {
-      { key = "gloves", label = "Runecloth Gloves, then Runecloth Cuffs" },
-      { key = "cloak", label = "Brightcloth Cloak (AH pattern), then Runecloth Cuffs" },
-      { key = "shoulders", label = "No Cuffs pattern: Runecloth Gloves, then Runecloth Shoulders" },
+    { key = "a240", label = "240-250", options = {
+      { key = "gloves", label = "Runecloth Gloves" },
+      { key = "cloak", label = "Brightcloth Cloak (AH pattern)" },
     }},
-    { key = "a280", label = "280-300", options = {
+    { key = "a250", label = "250-270", options = {
+      { key = "headband", label = "Runecloth Headband (AH pattern, usually cheapest)" },
+      { key = "cuffs", label = "Runecloth Cuffs (Mount Hyjal pattern)" },
+      { key = "shoulders", label = "Runecloth Gloves, then Runecloth Shoulders (costs more)" },
+    }},
+    -- (still "a280": it was 280-300 before the guide moved it, and saved picks use the key)
+    { key = "a280", label = "270-300", options = {
       { key = "shoulders", label = "Runecloth Shoulders (world drop pattern)" },
       { key = "turban", label = "Wizardweave Turban (rare world drop pattern)" },
     }},
@@ -80,13 +85,14 @@ CR.RegisterRoute("Tailoring", {
       note = "A bit cheaper, but the pattern is from {H:Jun'ha in Hammerfall, Arathi Highlands}{A:Norvin "
         .. "Alderman in Dalaran, Alterac Mountains} - binds when picked up. Learn Expert first" },
     { from = 171, to = 185, spell = 8799,  crafts = 16 },
-    { from = 185, to = 200, spell = 12049, crafts = 22, note = "Yellow the whole way - you might need a few more" },
+    { from = 185, to = 200, spell = 12049, crafts = 22, note = "Yellow the whole way - you might need a few more. Cheaper in the end than Black Mageweave "
+        .. "Gloves: cheaper thread, and they vendor for more" },
 
     -- Artisan (200-300)
     { from = 200, to = 205, spell = 12074, crafts = 5,
       note = "Only the Artisan trainers teach this - not the Expert trainers in Undercity / Stormwind"
         .. "{A:. You can't buy Rune Thread in Theramore - bring it}" },
-    { from = 205, to = 215, spell = 18401, crafts = 23, note = "Keep the bolts - you need 311 by 280" },
+    { from = 205, to = 215, spell = 18401, crafts = 23, note = "Keep the bolts - you need 200 by 270" },
     { from = 215, to = 225, spell = 12079, crafts = 17, when = { e215 = "bags" },
       note = "Yellow the whole way - if you don't reach 225, go on with the Runecloth Belts" },
     { from = 215, to = 225, spell = 18402, crafts = 10, when = { e215 = "belt" } },
@@ -103,17 +109,20 @@ CR.RegisterRoute("Tailoring", {
       note = "Pattern from Qia, Winterspring - binds when picked up" },
     { from = 240, to = 250, spell = 18420, crafts = 11, when = { a240 = "cloak" },
       note = "Pattern: Brightcloth Cloak from the AH, if it's cheap" },
-    { from = 250, to = 280, spell = 1257487, crafts = 39, when = { a240 = { "gloves", "cloak" } },
-      note = "Pattern from Pexmit, Mount Hyjal (hard to find, binds when picked up){H:, or the reward for "
-        .. "Threading a Solution from Kal'tinzan in Elderwild, Mount Hyjal - level 54, 6 Bolt of Runecloth, "
-        .. "after Final Death and Blight No More}" },
-    { from = 240, to = 260, spell = 18417, crafts = 19, when = { a240 = "shoulders" },
+    { from = 250, to = 270, spell = 18444, crafts = 21, when = { a250 = "headband" },
+      note = "Usually the cheapest. Pattern: Runecloth Headband from the AH - don't pay more than 10 gold" },
+    { from = 250, to = 270, spell = 1257487, crafts = 21, when = { a250 = "cuffs" },
+      note = "Pattern from Pexmit, Mount Hyjal, for 10 gold (hard to find, binds when picked up){H:, or the "
+        .. "reward for Threading a Solution from Kal'tinzan in Elderwild, Mount Hyjal - level 54, Tailoring 230, "
+        .. "6 Bolt of Runecloth, after Final Death and Blight No More}" },
+    { from = 250, to = 260, spell = 18417, crafts = 19, when = { a250 = "shoulders" },
       note = "Pattern from Qia, Winterspring - binds when picked up" },
-    { from = 260, to = 280, spell = 18449, crafts = 21, when = { a240 = "shoulders" },
+    { from = 260, to = 270, spell = 18449, crafts = 10, when = { a250 = "shoulders" },
       note = "Pattern: Runecloth Shoulders from the AH (world drop)" },
-    { from = 280, to = 300, spell = 18449, crafts = 58, when = { a280 = "shoulders" },
-      note = "World drop pattern, on the AH. Better than the Cuffs here: far more likely to give a point" },
-    { from = 280, to = 300, spell = 18450, crafts = 58, when = { a280 = "turban" },
-      note = "Rare world drop pattern - grab it if you see it on the AH" },
+    { from = 270, to = 300, spell = 18449, crafts = 68, when = { a280 = "shoulders" },
+      note = "World drop pattern, on the AH. Green at the end, so you might need more. Headbands and Cuffs turn "
+        .. "grey sooner and end up costing more here" },
+    { from = 270, to = 300, spell = 18450, crafts = 68, when = { a280 = "turban" },
+      note = "Rare world drop pattern - grab it if you see it on the AH. Green at the end, so you might need more" },
   },
 })

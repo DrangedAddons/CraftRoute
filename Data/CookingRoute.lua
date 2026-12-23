@@ -1,5 +1,5 @@
 -- Cooking route transcribed from wow-professions.com's WoW Forever Cooking guide
--- (https://www.wow-professions.com/forever/cooking-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/cooking-leveling-guide, live data, as of 23 Dec 2026).
 -- Two-option bands are "make around N of ONE of these" and become a choice; the guide's
 -- shopping-list default (its first material) is the first option.
 local _, CR = ...

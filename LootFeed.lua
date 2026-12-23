@@ -151,10 +151,11 @@ local function PaintVisible()
   if not feed then return end
   local anchor = Anchor()
   if not anchor or not anchor.GetChildren then return end
-  local byId = PlanById()
+  local byId   -- (every route's materials: only worked out with an item row to draw it on)
   local tray = feed.Get("style") == "TRAY"
   for _, row in ipairs({ anchor:GetChildren() }) do
     if row:IsShown() and row.data and row.data.link and row.name then
+      byId = byId or PlanById() or {}
       local progress = ProgressText(byId, ItemID(row.data.link))
       if tray then
         RestoreRow(row)

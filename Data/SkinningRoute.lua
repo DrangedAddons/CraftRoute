@@ -1,5 +1,5 @@
 -- Skinning route from wow-professions.com's Forever Skinning guide
--- (https://www.wow-professions.com/forever/skinning-leveling-guide, as of 12 Dec 2026 - the live
+-- (https://www.wow-professions.com/forever/skinning-leveling-guide, as of 23 Dec 2026 - the live
 -- Forever guide, no longer the beta one). Every step is an instruction ("guide" step): the knife,
 -- then skinning by zone. 1-75 and 75-150 are one place per faction; 150-225 is a pick-one choice;
 -- 225-250 is Feralas and 250-300 Un'Goro Crater. Training comes from the tiers.

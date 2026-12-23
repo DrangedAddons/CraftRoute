@@ -240,9 +240,10 @@ end
 
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "TRADE_SHOW", "TRADE_CLOSED", "TRADE_TARGET_ITEM_CHANGED", "TRADE_PLAYER_ITEM_CHANGED",
-  "TRADE_MONEY_CHANGED", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "UNIT_SPELLCAST_SUCCEEDED" }) do
+  "TRADE_MONEY_CHANGED", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
+pcall(ev.RegisterUnitEvent or ev.RegisterEvent, ev, "UNIT_SPELLCAST_SUCCEEDED", "player")
 local function OnEvent(event, a1, a2, a3)
   if not CraftRouteCharDB then return end
   if event == "TRADE_SHOW" then

@@ -1,5 +1,5 @@
 -- Herbalism route from wow-professions.com's Forever Herbalism guide
--- (https://www.wow-professions.com/forever/herbalism-leveling-guide, as of 12 Dec 2026 - the live
+-- (https://www.wow-professions.com/forever/herbalism-leveling-guide, as of 23 Dec 2026 - the live
 -- Forever guide, no longer the beta one). Every step is an instruction ("guide" step); each band's zones are a choice, so you pick the one
 -- that suits you.
 local _, CR = ...
@@ -80,7 +80,8 @@ Zones("upper", "170-205: one of these", 170, 205, {
   { "stv", "Stranglethorn Vale", "Pick herbs in Stranglethorn Vale until 205. You don't have to leave to "
     .. "train Artisan Herbalism at 200: Flora Silverwind in Booty Bay teaches it{H:, and so does Angrun in "
     .. "Grom'gol Base Camp}." },
-  { "arathi", "Arathi Highlands", "Pick herbs in the Arathi Highlands until 205." },
+  { "arathi", "Arathi Highlands", "Pick herbs in the Arathi Highlands until 205.{A: Low levels: go below "
+    .. "Hammerfall, not into it.}" },
 }, "Kingsblood, Liferoot, Fadeleaf and Goldthorn; Khadgar's Whisker from 185.")
 
 Zones("artisan", "205-230: one of these", 205, 230, {
@@ -92,13 +93,14 @@ table.insert(steps, { kind = "guide", from = 230, to = 270, gather = true,
   title = "Pick herbs in The Hinterlands",
   nodes = Herbs("Sungrass", "Purple Lotus", "Ghost Mushroom", "Golden Sansam"),
   text = "Pick Sungrass, Purple Lotus, Ghost Mushroom and Golden Sansam in The Hinterlands until 270. Its cave "
-    .. "is full of Ghost Mushrooms once you have 245." })
+    .. "is full of Ghost Mushrooms once you have 245, and Golden Sansam needs 260. At level 60, Jintha'Alor (elite "
+    .. "trolls) has a lot of Purple Lotus." })
 
 table.insert(steps, { kind = "guide", from = 270, to = 300, gather = true,
   title = "Pick herbs in Felwood",
   nodes = Herbs("Sungrass", "Gromsblood", "Golden Sansam", "Dreamfoil", "Mountain Silversage", "Plaguebloom"),
   text = "Pick Sungrass, Gromsblood, Golden Sansam, Dreamfoil, Mountain Silversage and Plaguebloom in Felwood "
-    .. "until 300." })
+    .. "until 300. Mountain Silversage needs 280 and Plaguebloom 285." })
 
 CR.RegisterRoute("Herbalism", {
   label = "Herbalism",

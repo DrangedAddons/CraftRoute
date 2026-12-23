@@ -123,7 +123,10 @@ local function WordStart(text, word)
 end
 
 -- Words of the search. A number joins the word after it: "+6 int" is one term, 6 Intellect.
+-- (kept for the last search: every recipe in the list asks for the same one)
+local lastQ, lastTerms
 local function Terms(q)
+  if q == lastQ then return lastTerms end
   local words = {}
   for w in q:gmatch("[^%s,]+") do
     w = w:gsub("^%+", "")
@@ -140,7 +143,19 @@ local function Terms(q)
       i = i + 1
     end
   end
+  lastQ, lastTerms = q, out
   return out
+end
+
+-- A recipe's own searchable text, lowercased once
+local recipeText = setmetatable({}, { __mode = "k" })
+local function RecipeText(r)
+  local t = recipeText[r]
+  if not t then
+    t = ((r.stats or "") .. "; " .. (r.cat or "") .. "; " .. (r.fx or "")):lower()
+    recipeText[r] = t
+  end
+  return t
 end
 
 -- q: lowercased search text. Matches when the whole text is in the name (as before), or when every
@@ -151,7 +166,7 @@ function CR.RecipeMatches(r, q)
   if not ALIAS[q] and name:find(q, 1, true) then return true end
   -- stats plus the category, so "chest" or "cloak" finds the slot, plus the description of a
   -- recipe with no item to read (an enchant: "...increase movement speed by 8%")
-  local stats = ((r.stats or "") .. "; " .. (r.cat or "") .. "; " .. (r.fx or "")):lower()
+  local stats = RecipeText(r)
   local effects = r.item and EffectText(r.item) or ""
   for _, t in ipairs(Terms(q)) do
     -- an alias reads as its full word everywhere ("sp" is spells, not Spirit or Spitfire)

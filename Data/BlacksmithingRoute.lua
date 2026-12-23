@@ -1,5 +1,5 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Blacksmithing guide
--- (https://www.wow-professions.com/forever/blacksmithing-leveling-guide, live data, as of 12 Dec 2026).
+-- (https://www.wow-professions.com/forever/blacksmithing-leveling-guide, live data, as of 23 Dec 2026).
 -- Reagents per craft come from the recipe database; only skill ranges + craft counts live here.
 -- Craft counts are the guide's, for players without the Working Overtime Legacy Perk.
 -- From 175 the guide forks on which world drop plans you can buy (Mithril Spurs, the 245-255
