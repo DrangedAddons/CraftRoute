@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.42.2
+- Shopping dock (ShoppingDock 0.17.1): hovering an item in the dock shows its tooltip.
+
 ## 1.42.1
 
 - First Aid 90-150, the potion supplies step: a short title and description, and no "First Aid 150" line - the potions it's for are what get you there. It's done once you have the supplies.
