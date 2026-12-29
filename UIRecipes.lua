@@ -195,6 +195,7 @@ function CR.RecipeTooltip(tt, r, crafts)
   local structure = CR.StructureText(r)
   if structure then tt:AddLine(structure) end
   tt:AddLine("Source: " .. CR.FactionText(r.src), 0.8, 0.8, 0.8, true)
+  CR.AddCooldownLine(tt, r)
   local mult = crafts or 1
   tt:AddLine(crafts and string.format("Reagents (x%d):", crafts) or "Reagents:", 0.8, 0.8, 0.8)
   for _, rg in ipairs(r.reagents) do

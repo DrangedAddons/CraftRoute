@@ -206,7 +206,12 @@ function CR.CraftCooldown(spell, forPlan)
   db.craftReadyAt = db.craftReadyAt or {}
   local now = time()
   if not (InCombatLockdown and InCombatLockdown()) then
-    local left = Left(SpellCooldown(spell))
+    local start, dur = SpellCooldown(spell)
+    local left = Left(start, dur)
+    if left and left > 60 then   -- how long it is, seen while it runs (for the tooltip)
+      CraftRouteDB.craftCDLength = CraftRouteDB.craftCDLength or {}
+      CraftRouteDB.craftCDLength[spell] = dur
+    end
     local ui = C_TradeSkillUI
     if ui and ui.GetRecipeCooldown then
       local ok, l = pcall(ui.GetRecipeCooldown, spell)
@@ -255,6 +260,29 @@ local function Span(sec)
   if d > 0 then return string.format("%dd %dh", d, h) end
   if h > 0 then return string.format("%dh %dm", h, m) end
   return string.format("%dm", math.max(1, m))
+end
+
+-- A recipe tooltip's cooldown line: how long it is (when the game says) and, once learned, whether
+-- it's ready - "2d 0h, ready", "1h 0m, ready in 42m (18:42)".
+function CR.AddCooldownLine(tt, r)
+  if not CR.HasCraftCooldown(r.spell) then return end
+  local left = CR.CraftCooldown(r.spell)   -- (first: it notes the length while it runs)
+  local len = CraftRouteDB.craftCDLength and CraftRouteDB.craftCDLength[r.spell]
+  if not len and GetSpellBaseCooldown then
+    local ok, ms = pcall(GetSpellBaseCooldown, r.spell)
+    if ok and type(ms) == "number" and not Secret(ms) and ms >= 60000 then len = ms / 1000 end
+  end
+  local learned = false
+  for prof, p in pairs(CR.professions) do
+    if p.recipes and p.recipes[r.spell] and Learned(prof, r.spell) then learned = true end
+  end
+  local parts = {}
+  if len then table.insert(parts, Span(len)) end
+  if learned then
+    table.insert(parts, left > 0 and CR.ColorText(string.format("ready in %s (%s)", Span(left), CR.CooldownReadyText(left)), "ff9966")
+      or CR.ColorText("ready", "40ff40"))
+  end
+  tt:AddDoubleLine("Cooldown", #parts > 0 and table.concat(parts, ", ") or "length not known yet", 0.8, 0.8, 0.8, 1, 1, 1)
 end
 
 -- Every ticked cooldown on every character: { char, key, cd, ready, left }, sorted - this

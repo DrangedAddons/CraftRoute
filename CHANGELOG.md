@@ -1,5 +1,8 @@
 # CraftRoute changelog
 
+## 1.45.0
+- Recipe tooltips show the cooldown of a craft that has one: how long it is and, once you've learned it, whether it's ready or when it will be.
+
 ## 1.44.0
 - Recipe tooltips show the money: what each reagent costs, the materials in total, what the crafted item sells for, the 5% AH cut and the profit. Needs Auctionator.
 - Fixed: transmutes always said "no price yet" for profit, as the recipe data doesn't say which item they make. They now have a profit in Your crafts, the recipe details and the profit sort. Same for Enchanted Thorium and Dust to Motes. A few others with the gap (EZ-Thro Dynamite, Smelt Elementium) ask the game which item they make.
