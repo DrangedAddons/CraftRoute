@@ -531,6 +531,26 @@ local function ItemIDByName(name)
   return type(id) == "number" and id or nil
 end
 
+-- The item a recipe makes. The data has none for some (the transmutes, Enchanted Thorium): then
+-- it's the one its "Makes ->" text names, else what the client says. For prices only - the planner
+-- goes by r.item, so it never transmutes to supply another step. nil for enchants.
+function CR.MakesItem(r)
+  if not r then return nil end
+  if r.item and r.item > 0 then return r.item end
+  if r.output then return r.output end
+  local text = (r.stats or ""):gsub("\194\160", " ")   -- (non-breaking spaces: "3 × Elemental Fire")
+  local name = (text .. " · "):match("^Makes → (.-) · ")
+  if not name then return nil end
+  name = name:gsub("^%d+ × ", "")
+  local id = ItemIDByName(name)
+  if not id and C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic then
+    local ok, s = pcall(C_TradeSkillUI.GetRecipeSchematic, r.spell, false)
+    id = ok and type(s) == "table" and type(s.outputItemID) == "number" and s.outputItemID or nil
+  end
+  r.output = id
+  return id
+end
+
 local function Plain(t)
   return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|n", "\n"))
 end

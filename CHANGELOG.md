@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.44.0
+- Recipe tooltips show the money: what each reagent costs, the materials in total, what the crafted item sells for, the 5% AH cut and the profit. Needs Auctionator.
+- Fixed: transmutes always said "no price yet" for profit, as the recipe data doesn't say which item they make. They now have a profit in Your crafts, the recipe details and the profit sort. Same for Enchanted Thorium and Dust to Motes. A few others with the gap (EZ-Thro Dynamite, Smelt Elementium) ask the game which item they make.
+
 ## 1.43.0
 - Alchemy 225-240 with a transmute picked: the transmute is one craft, shown only when it's off cooldown and you're at 225-240. The potions and elixirs take you the rest of the way, so you can carry on to 300 in one go. When the cooldown is up again the transmute comes back as the next step.
 - While it's on cooldown, the craft to make meanwhile says when the transmute is ready.

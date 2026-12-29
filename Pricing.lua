@@ -566,7 +566,7 @@ function CR.CreateCraftShoppingList(recipe, crafts, sell)
   local old = CraftRouteDB.shoppingLists[key]
   if type(old) == "string" and old ~= name then RemovePrevious(key) end
   local ok = sd.SetCraftList(name, {
-    id = recipe.item and recipe.item > 0 and recipe.item or nil, name = recipe.name, icon = CR.RecipeIcon(recipe),
+    id = CR.MakesItem(recipe), name = recipe.name, icon = CR.RecipeIcon(recipe),
     makes = recipe.makes or 1, count = math.max(1, crafts or 1), sell = sell, reagents = reagents,
   }, "CraftRoute")
   if not ok then return false end
@@ -574,4 +574,75 @@ function CR.CreateCraftShoppingList(recipe, crafts, sell)
   CR.Print(string.format("%s x%d sent to the shopping dock. Change the crafts count there.", recipe.name,
     math.max(1, crafts or 1)))
   return true
+end
+
+---------------------------------------------------------------------------
+-- What a craft costs, sells for and makes
+---------------------------------------------------------------------------
+-- What one craft's reagents cost to buy (vendor or AH price), and how many of them have no price
+-- yet (not seen on the AH) - 0 when all are priced.
+function CR.MakeCost(r)
+  local total, unpriced = 0, 0
+  for _, rg in ipairs(r.reagents or {}) do
+    local p = CR.GetUnitPrice(rg[1])
+    if p then total = total + p * rg[2] else unpriced = unpriced + 1 end
+  end
+  return total, unpriced
+end
+
+-- What one craft sells for: its items on the AH less the 5% AH cut, or (never seen on the AH) what
+-- a vendor pays for them. nil for enchants (no item) and items with neither price. Third: the
+-- price before the cut.
+local AH_CUT = 0.95
+function CR.SellValue(r)
+  local item = CR.MakesItem(r)
+  if not item then return nil end
+  local makes = r.makes or 1
+  local ah = CR.GetAuctionPrice(item)
+  if ah then return math.floor(ah * AH_CUT) * makes, "ah", ah * makes end
+  -- GetItemInfo on a cache miss asks the client to load the item. The profit sort walks
+  -- every recipe; skip the ask when the client hasn't seen this item yet.
+  local cached = not (C_Item and C_Item.IsItemDataCachedByID) or C_Item.IsItemDataCachedByID(item)
+  local vendor = cached and select(11, CR.GetItemInfo(item))
+  if type(vendor) == "number" and vendor > 0 then return vendor * makes, "vendor", vendor * makes end
+  return nil
+end
+
+-- Profit on one craft (sell value less the reagents' cost), how it sells, and how many reagents
+-- have no price (their cost isn't in it).
+function CR.CraftProfit(r)
+  local v, how = CR.SellValue(r)
+  if not v then return nil end
+  local cost, unpriced = CR.MakeCost(r)
+  return v - cost, how, unpriced
+end
+
+-- A recipe tooltip's money lines for n crafts: the materials, what it makes, the AH cut, the profit.
+function CR.AddProfitLines(tt, r, n)
+  if not CR.HasAuctionator() then return end
+  n = n or 1
+  local times = n > 1 and string.format(" (x%d)", n) or ""
+  local cost, unpriced = CR.MakeCost(r)
+  local missing = unpriced > 0 and CR.ColorText(string.format(" (+%d unpriced)", unpriced), "ff9966") or ""
+  local item = CR.MakesItem(r)
+  tt:AddLine(" ")
+  tt:AddDoubleLine("Materials" .. times, cost > 0 and (CR.FormatMoney(cost * n) .. missing) or "no price yet", 1, 0.82, 0, 1, 1, 1)
+  if not item then tt:AddLine(" ") return end
+  local net, how, gross = CR.SellValue(r)
+  local made = (r.makes or 1) * n
+  local label = CR.ItemName(item) .. (made > 1 and string.format(" (x%d)", made) or "")
+  if not net then
+    tt:AddDoubleLine(label, "no price yet", 1, 0.82, 0, 1, 1, 1)
+    tt:AddLine(" ")
+    return
+  end
+  tt:AddDoubleLine(label .. (how == "vendor" and ", sold to a vendor" or ""), CR.FormatMoney(gross * n), 1, 0.82, 0, 1, 1, 1)
+  if how == "ah" then
+    tt:AddDoubleLine("5% AH cut", "-" .. CR.FormatMoney((gross - net) * n), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8)
+  end
+  local profit = (net - cost) * n
+  tt:AddDoubleLine("Profit", unpriced > 0 and CR.ColorText("needs every reagent's price", "ff9966")
+    or (profit >= 0 and CR.ColorText("+", "40ff40") or CR.ColorText("-", "ff4040")) .. CR.FormatMoney(math.abs(profit)),
+    1, 0.82, 0, 1, 1, 1)
+  tt:AddLine(" ")
 end

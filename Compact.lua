@@ -301,40 +301,8 @@ local function DestLayout()
   return (CraftRouteCharDB and CraftRouteCharDB.craftLayout == "recipe") and "recipe" or "list"
 end
 
--- What one craft's reagents cost to buy (vendor or AH price), and how many of them have no price
--- yet (not seen on the AH) - 0 when all are priced.
-local function MakeCost(r)
-  local total, unpriced = 0, 0
-  for _, rg in ipairs(r.reagents or {}) do
-    local p = CR.GetUnitPrice and CR.GetUnitPrice(rg[1])
-    if p then total = total + p * rg[2] else unpriced = unpriced + 1 end
-  end
-  return total, unpriced
-end
-
--- What one craft sells for: its items on the AH less the 5% AH cut, or (never seen on the AH) what
--- a vendor pays for them. nil for enchants (no item) and items with neither price.
-local AH_CUT = 0.95
-local function SellValue(r)
-  if not r.item or r.item <= 0 then return nil end
-  local makes = r.makes or 1
-  local ah = CR.GetAuctionPrice and CR.GetAuctionPrice(r.item)
-  if ah then return math.floor(ah * AH_CUT) * makes, "ah" end
-  -- GetItemInfo on a cache miss asks the client to load the item. The profit sort walks
-  -- every recipe; skip the ask when the client hasn't seen this item yet.
-  local cached = not (C_Item and C_Item.IsItemDataCachedByID) or C_Item.IsItemDataCachedByID(r.item)
-  local vendor = cached and select(11, CR.GetItemInfo(r.item))
-  if type(vendor) == "number" and vendor > 0 then return vendor * makes, "vendor" end
-  return nil
-end
--- Profit on one craft (sell value less the reagents' cost), how it sells, and how many reagents
--- have no price (their cost isn't in it).
-local function Profit(r)
-  local v, how = SellValue(r)
-  if not v then return nil end
-  local cost, unpriced = MakeCost(r)
-  return v - cost, how, unpriced
-end
+-- (cost to make, what it sells for and the profit: Pricing.lua, shared with the recipe tooltip)
+local MakeCost, SellValue, Profit = CR.MakeCost, CR.SellValue, CR.CraftProfit
 -- "+1g 20s" green / "-35s" red
 local function ProfitText(p)
   if p >= 0 then return CR.ColorText("+", "40ff40") .. CR.FormatMoney(p) end
@@ -2091,7 +2059,7 @@ local function CostLines(recipe, crafts)
       table.insert(lines, CR.ColorText("This step:", "ffd100") .. "  " .. CR.ColorText("in your bags", "40ff40"))
     end
   end
-  if recipe.item and recipe.item > 0 and onePriced and not unpricedOne then
+  if CR.MakesItem(recipe) and onePriced and not unpricedOne then
     -- what it sells for: the AH price less the 5% cut (or a vendor's), same as the recipe list
     local out = SellValue(recipe)
     if out then
@@ -3660,7 +3628,7 @@ local function ExpandOpen(name, favs)
       table.insert(out, { kind = "dCost", qty = qty,
         cost = CR.HasAuctionator() and (CR.FormatMoney(cost * qty)
           .. (unpriced > 0 and CR.ColorText(string.format("   (+%d unpriced)", unpriced), "ff9966") or "")) or "?" })
-      if CR.HasAuctionator() and r.item and r.item > 0 then
+      if CR.HasAuctionator() and CR.MakesItem(r) then
         local p, how, pu = Profit(r)
         table.insert(out, { kind = "dProfit", qty = qty, profit = p and p * qty, how = how, unpriced = pu or 0 })
       end

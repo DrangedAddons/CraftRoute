@@ -200,10 +200,13 @@ function CR.RecipeTooltip(tt, r, crafts)
   for _, rg in ipairs(r.reagents) do
     local need = rg[2] * mult
     local have = CR.HaveCount(rg[1])
-    tt:AddDoubleLine("  " .. CR.ItemName(rg[1]), string.format("%d/%d", math.min(have, need), need),
+    local price = CR.HasAuctionator() and CR.GetUnitPrice(rg[1])
+    tt:AddDoubleLine("  " .. CR.ItemName(rg[1]), string.format("%d/%d", math.min(have, need), need)
+      .. (price and ("   |cffffffff" .. CR.FormatMoney(price * need) .. "|r") or ""),
       1, 1, 1, have >= need and 0.25 or 1, 1, have >= need and 0.25 or 1)
   end
   if r.makes > 1 then tt:AddLine("Makes " .. r.makes, 0.8, 0.8, 0.8) end
+  CR.AddProfitLines(tt, r, mult)
 end
 
 local CATEGORY_GROUPS = {
