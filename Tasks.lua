@@ -1093,7 +1093,9 @@ function CR.StepTask(st, profName)
     for _, list in ipairs({ st.items or {}, st.has or {} }) do
       for _, it in ipairs(list) do
         local total, have = Owned(it[1])
-        local name = string.format("Get %d %s", it[2], CR.ItemName(it[1]))
+        -- a tool you make yourself (Philosopher's Stone): Craft on its line, its reagents under it
+        local made = CR.IsTool(it[1]) and RecipeFor(CR.professions[rprofName], it[1]) or nil
+        local name = string.format("%s %d %s", made and "Craft" or "Get", it[2], CR.ItemName(it[1]))
         if trainedNow then
           table.insert(t.checks, Check(true, name .. Aside("handed in")))
         else
@@ -1103,7 +1105,19 @@ function CR.StepTask(st, profName)
           -- where to get it (a fishing spot): the line gets its own Pin (its tooltip names the spot)
           local spot = it[3]
           -- no spot: the line gets Vendor / Buy (the card shows it when a vendor sells it)
-          if not spot then t.checks[#t.checks].buy = { item = it[1], need = it[2] } end
+          if made then
+            local n = CraftsFor(made, it[2] - have)
+            t.checks[#t.checks].craft = { spell = made.spell, recipe = made, need = n, prof = rprofName,
+                                          learned = KnowsRecipe(rprofName, made.spell) }
+            for _, rg in ipairs(total < it[2] and made.reagents or {}) do
+              local _, bags = Owned(rg[1])
+              local want = rg[2] * n
+              table.insert(t.checks, Check(bags >= want, CR.ItemName(rg[1])
+                .. Aside(string.format("%d/%d", math.min(bags, want), want))))
+              t.checks[#t.checks].sub = true
+              t.checks[#t.checks].buy = { item = rg[1], need = want }
+            end
+          elseif not spot then t.checks[#t.checks].buy = { item = it[1], need = it[2] } end
           if spot then
             t.checks[#t.checks].place = { name = CR.ItemName(it[1]) .. " - " .. spot.name, uiMapID = spot.uiMapID,
                                           x = spot.x, y = spot.y, zone = ZoneName(spot.uiMapID) }

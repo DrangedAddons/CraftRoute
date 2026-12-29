@@ -1,5 +1,9 @@
 # CraftRoute changelog
 
+## 1.42.3
+- Alchemy: on the two transmute paths (225-240), making the Philosopher's Stone is now a craft step before the transmutes, with its recipe to learn first. Its Iron Bars, Black Vitriol, Purple Lotus and Firebloom are in the route's materials, its cost and Buy Route. It's done once you have the stone.
+- On the potions path the stone stays optional. Its card now has a Craft button and lists each reagent with your count. The Transmute: Arcanite card does the same if you still don't have a stone.
+
 ## 1.42.2
 - Shopping dock (ShoppingDock 0.17.1): hovering an item in the dock shows its tooltip.
 

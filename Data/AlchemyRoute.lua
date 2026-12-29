@@ -78,10 +78,14 @@ CR.RegisterRoute("Alchemy", {
         .. "(Booty Bay), {A:Logannas (Feathermoon Stronghold, Feralas)}{H:Bronk (Camp Mojache, Feralas)}" },
 
     -- Artisan
+    -- (the transmute paths can't start without the stone, so there it's a craft; else it's optional)
+    { from = 225, to = 240, spell = 11459, crafts = 1, tool = true, when = { a225 = { "irongold", "truesilver" } },
+      note = "Has to be in your bags for every transmute" },
     { kind = "guide", optional = true, from = 225, to = 240, recipes = { 11459 }, has = { { 9149, 1 } },
+      when = { a225 = "potions" },
       title = "Make a Philosopher's Stone",
-      text = "Make it now or later - it has to be in your bags for every transmute: 4 Iron Bar, 1 Black Vitriol, "
-        .. "4 Purple Lotus and 4 Firebloom. Recipe: Philosopher's Stone is sold by Alchemist Pestlezugg in Tanaris." },
+      text = "Make it now or later. It has to be in your bags for every transmute. The recipe is sold by Alchemist "
+        .. "Pestlezugg in Tanaris." },
     { from = 225, to = 235, spell = 7259,    crafts = 31, when = { a225 = "potions" },
       note = "Learn Artisan first - no skill points above 225 until you do. Green for the last 5 points" },
     { from = 235, to = 240, spell = 11465,   crafts = 5,  when = { a225 = "potions" },
@@ -103,9 +107,9 @@ CR.RegisterRoute("Alchemy", {
         .. "Ironforge}" },
     { from = 280, to = 300, spell = 17570,   crafts = 21, when = { a265 = "stoneshield" },
       note = "Recipe: Greater Stoneshield Potion from the AH" },
-    { kind = "guide", optional = true, from = 275, to = 300, recipes = { 17187 },
+    { kind = "guide", optional = true, from = 275, to = 300, recipes = { 17187 }, has = { { 9149, 1 } },
       title = "Learn Transmute: Arcanite",
-      text = "If you bought Recipe: Transmute Arcanite from Alchemist Pestlezugg in Tanaris, learn it now. Not "
-        .. "needed for leveling." },
+      text = "If you bought Recipe: Transmute Arcanite from Alchemist Pestlezugg in Tanaris, learn it now. It "
+        .. "needs the Philosopher's Stone in your bags. Not needed for leveling." },
   },
 })

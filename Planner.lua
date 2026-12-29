@@ -507,7 +507,12 @@ local function ClipStep(route, rprof, st, index, profName, cur, goal)
     local r = rprof.recipes[st.spell]
     if not r then return nil end
     out.spell = st.spell
-    if st.crafts then
+    if st.tool then
+      -- a tool the next steps use (Philosopher's Stone): made once, whatever your skill - done
+      -- when you have it (one in the bank still counts, so it isn't made twice)
+      if max(CR.HaveCount(r.item), CR.GetItemCount(r.item, true) or 0) >= st.crafts * r.makes then return nil end
+      out.crafts, out.to = st.crafts, lo
+    elseif st.crafts then
       out.crafts = (lo == st.from and hi == st.to) and st.crafts
         or ScaleCrafts(r, st.crafts, st.from, st.to, lo, hi)
       -- The step's objective is the guide's count: it goes down by one per craft you make, skill
