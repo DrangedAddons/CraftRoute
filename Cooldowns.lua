@@ -176,6 +176,69 @@ local function ScanOpenProfession()
 end
 
 ---------------------------------------------------------------------------
+-- This character's crafts with a cooldown of any length (Iron to Gold's too): the route shows one
+-- only when it's ready, and Create All makes one
+---------------------------------------------------------------------------
+local hasCD = {}      -- [spell] = true / false
+local planSaw = {}    -- [spell] = was it on cooldown when the route was last worked out
+function CR.HasCraftCooldown(spell)
+  if not spell then return false end
+  if hasCD[spell] ~= nil then return hasCD[spell] end
+  local yes = SEED[spell] or false
+  for _, p in pairs(CR.professions or {}) do
+    local r = p.recipes and p.recipes[spell]
+    if r and (r.name or ""):find("^Transmute") then yes = true end
+  end
+  if not yes and GetSpellBaseCooldown then
+    local ok, ms = pcall(GetSpellBaseCooldown, spell)
+    if ok and type(ms) == "number" and not Secret(ms) and ms >= 60000 then yes = true end
+  end
+  hasCD[spell] = yes
+  return yes
+end
+
+-- Seconds until this character can make it again (0 = now). The end time is saved, for combat and
+-- the first seconds after login, when the game can't be asked. forPlan: the route depends on it.
+function CR.CraftCooldown(spell, forPlan)
+  if not CR.HasCraftCooldown(spell) then return 0 end
+  local db = CraftRouteCharDB
+  if not db then return 0 end
+  db.craftReadyAt = db.craftReadyAt or {}
+  local now = time()
+  if not (InCombatLockdown and InCombatLockdown()) then
+    local left = Left(SpellCooldown(spell))
+    local ui = C_TradeSkillUI
+    if ui and ui.GetRecipeCooldown then
+      local ok, l = pcall(ui.GetRecipeCooldown, spell)
+      if ok and type(l) == "number" and not Secret(l) then left = math.max(left or 0, l) end
+    end
+    -- (a minute or less can be the global cooldown; the end of a real one is saved already)
+    if left and left > 60 then db.craftReadyAt[spell] = now + math.ceil(left) end
+  end
+  local left = (db.craftReadyAt[spell] or 0) - now
+  if left <= 0 then
+    db.craftReadyAt[spell] = nil
+    left = 0
+  end
+  if forPlan then planSaw[spell] = left > 0 end
+  return left
+end
+
+-- "18:42", or "Tue 18:42" when that's not today
+function CR.CooldownReadyText(left)
+  local at = time() + left
+  return date(date("%x", at) == date("%x") and "%H:%M" or "%a %H:%M", at)
+end
+
+-- One came off cooldown, or went on it: work the route out again.
+local function SyncCraftCooldowns()
+  if InCombatLockdown and InCombatLockdown() then return end
+  for spell, was in pairs(planSaw) do
+    if (CR.CraftCooldown(spell) > 0) ~= was then CR.NotifyChanged() return end
+  end
+end
+
+---------------------------------------------------------------------------
 -- What to show
 ---------------------------------------------------------------------------
 local function Ticked(key) return not DB().off[key] end
@@ -425,6 +488,7 @@ local function Later(full)
     local f = pendingFull
     pendingFull = false
     CR.SafeCall(Scan, f)
+    CR.SafeCall(SyncCraftCooldowns)
     CR.RefreshCooldowns()
   end)
 end
@@ -444,7 +508,10 @@ ev:SetScript("OnEvent", function(_, event, isLogin)
     if C_Timer and C_Timer.After then
       C_Timer.After(8, function() if isLogin then CR.SafeCall(AtLogin) else CR.SafeCall(Scan, true) end end)
       if not ev.ticker and C_Timer.NewTicker then
-        ev.ticker = C_Timer.NewTicker(60, function() CR.SafeCall(CheckReady) end)
+        ev.ticker = C_Timer.NewTicker(60, function()
+          CR.SafeCall(CheckReady)
+          CR.SafeCall(SyncCraftCooldowns)
+        end)
       end
     end
     return
@@ -462,4 +529,4 @@ ev:SetScript("OnEvent", function(_, event, isLogin)
 end)
 
 -- (tests)
-CR._cooldowns = { Scan = Scan, Left = Left, Rows = Rows, CheckReady = CheckReady, AtLogin = AtLogin, Span = Span }
+CR._cooldowns = { Scan = Scan, Left = Left, Rows = Rows, CheckReady = CheckReady, AtLogin = AtLogin, Span = Span, Sync = SyncCraftCooldowns }

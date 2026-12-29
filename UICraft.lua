@@ -74,10 +74,9 @@ local function RecipeState(prof, r)
   local info = CR.LiveRecipeInfo(prof.name, r.spell)
   if info then
     learned = info.learned
-    if type(info.numAvailable) == "number" then available = info.numAvailable end
   end
   if learned == nil then learned = CR.ProfTable("known", prof.name)[r.spell] or nil end
-  if available == nil then available = CR.CraftsReady(prof.name, r) end
+  available = CR.CraftsReady(prof.name, r)
   return learned, available
 end
 
@@ -2231,6 +2230,8 @@ function CR.CreateCraftPanel(parent)
       openBtn:SetEnabled(not InCombatLockdown())
     elseif learned == false then
       status:SetText(CR.ColorText("You haven't learned " .. r.name .. " yet - " .. CR.FactionText(r.pattern or r.src), "ff9966"))
+    elseif CR.CraftCooldown(r.spell) > 0 then
+      status:SetText(CR.ColorText("On cooldown, ready at " .. CR.CooldownReadyText(CR.CraftCooldown(r.spell)) .. ".", "ffd100"))
     elseif available == 0 then
       status:SetText(CR.ColorText("Not enough reagents in your bags."
         .. (CR.ReagentsElsewhere(r) and " Some are in your bank / mail / on alts." or ""), "ff6060"))

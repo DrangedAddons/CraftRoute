@@ -1,7 +1,7 @@
 -- Leveling route transcribed from wow-professions.com's WoW Forever Alchemy guide
 -- (https://www.wow-professions.com/forever/alchemy-leveling-guide, live data, as of 23 Dec 2026).
 -- Counts are for characters without the Working Overtime Legacy Perk (the guide's amounts).
--- 225-240 can also be levelled with a transmute (1 hour cooldown, one point each) - a choice.
+-- 225-240 can take a transmute (one point each) whenever its cooldown is up, the potions between - a choice.
 -- {H:...} / {A:...} text is only shown to Horde / Alliance.
 local _, CR = ...
 
@@ -37,8 +37,8 @@ CR.RegisterRoute("Alchemy", {
     }},
     { key = "a225", label = "225-240", options = {
       { key = "potions", label = "Nature Protection Potion, then Elixir of Greater Intellect" },
-      { key = "irongold", label = "Transmute: Iron to Gold (1 hour cooldown)" },
-      { key = "truesilver", label = "Transmute: Mithril to Truesilver (1 hour cooldown)" },
+      { key = "irongold", label = "Transmute: Iron to Gold when it's off cooldown, potions in between" },
+      { key = "truesilver", label = "Transmute: Mithril to Truesilver when it's off cooldown, potions in between" },
     }},
     { key = "a265", label = "265-300", options = {
       { key = "defense", label = "Elixir of Greater Defense" },
@@ -86,16 +86,16 @@ CR.RegisterRoute("Alchemy", {
       title = "Make a Philosopher's Stone",
       text = "Make it now or later. It has to be in your bags for every transmute. The recipe is sold by Alchemist "
         .. "Pestlezugg in Tanaris." },
-    { from = 225, to = 235, spell = 7259,    crafts = 31, when = { a225 = "potions" },
+    { from = 225, to = 235, spell = 7259,    crafts = 31, when = { a225 = { "potions", "irongold", "truesilver" } },
       note = "Learn Artisan first - no skill points above 225 until you do. Green for the last 5 points" },
-    { from = 235, to = 240, spell = 11465,   crafts = 5,  when = { a225 = "potions" },
+    { from = 235, to = 240, spell = 11465,   crafts = 5,  when = { a225 = { "potions", "irongold", "truesilver" } },
       note = "Taught by the Artisan trainers, not the Expert ones - they teach every recipe up to 265" },
-    { from = 225, to = 240, spell = 11479,   crafts = 15, when = { a225 = "irongold" },
-      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). Needs the Philosopher's Stone. It "
-        .. "doesn't share its cooldown with Mithril to Truesilver - make one of each every hour if you have both" },
-    { from = 225, to = 240, spell = 11480,   crafts = 15, when = { a225 = "truesilver" },
-      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). Needs the Philosopher's Stone. It "
-        .. "doesn't share its cooldown with Iron to Gold - make one of each every hour if you have both" },
+    { from = 225, to = 240, spell = 11479,   crafts = 1, cooldown = true, when = { a225 = "irongold" },
+      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). One per "
+        .. "cooldown, so the route shows it again when it's ready" },
+    { from = 225, to = 240, spell = 11480,   crafts = 1, cooldown = true, when = { a225 = "truesilver" },
+      note = "Learn Artisan first. Recipe from Alchemist Pestlezugg (Tanaris). One per "
+        .. "cooldown, so the route shows it again when it's ready" },
     { from = 240, to = 250, spell = 11467,   crafts = 10 },
     { from = 250, to = 260, spell = 17551,   crafts = 47, note = "Makes 2 each - keep them all, you need 88 at 265" },
     { from = 260, to = 265, spell = 11467,   crafts = 9 },

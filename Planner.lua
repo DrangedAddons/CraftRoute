@@ -375,7 +375,7 @@ local function AutoSteps(prof, from, to)
   -- Candidates are the recipes that can still give a point somewhere in this gap.
   local candidates = {}
   for spellID, r in pairs(prof.recipes) do
-    if r.item > 0 and r.learn < to and r.g > from
+    if r.item > 0 and r.learn < to and r.g > from and not (CR.HasCraftCooldown and CR.HasCraftCooldown(spellID))
         and (r.src == "Trainer" or known[spellID] or VendorOK(r)) then
       table.insert(candidates, r)
     end
@@ -459,7 +459,8 @@ end
 -- Scales a route step to the part still ahead of the player. Returns nil if it's done.
 -- Steps can be on another skill (combined guide), "train" steps stay until the tier is learned,
 -- and "learnStep" steps only show while the profession isn't learned at all.
-local function ClipStep(route, rprof, st, index, profName, cur, goal)
+-- start: the skill the step begins at at the earliest (after a cooldown craft's point).
+local function ClipStep(route, rprof, st, index, profName, cur, goal, start)
   local skillName = st.skill or profName
   if skillName ~= profName and not route.sequential then return nil end
   local scur, smax, detected = SkillOf(skillName)
@@ -481,10 +482,10 @@ local function ClipStep(route, rprof, st, index, profName, cur, goal)
     -- an optional recipe a quest teaches (Smelt Dark Iron): stays until it's known, at your skill
     -- once you're past its own (its "not now" copy sits at the route's end)
     if (IsPlayerSpell and IsPlayerSpell(st.learnsRecipe)) or (not route.sequential and st.from > goal) then return nil end
-  elseif c >= st.to or (not route.sequential and st.from >= goal) then
+  elseif max(c, start or 0) >= st.to or (not route.sequential and st.from >= goal) then
     return nil
   end
-  local lo, hi = max(st.from, c), min(st.to, goal)
+  local lo, hi = max(st.from, c, start or 0), min(st.to, goal)
   if st.trainCap or st.learnStep then lo, hi = st.from, st.to end
   if st.spec and c > st.to then lo, hi = c, c end
   if st.changeSpec then lo, hi = st.from, st.to end
@@ -507,7 +508,13 @@ local function ClipStep(route, rprof, st, index, profName, cur, goal)
     local r = rprof.recipes[st.spell]
     if not r then return nil end
     out.spell = st.spell
-    if st.tool then
+    if st.cooldown then
+      -- a craft with a cooldown (the transmutes): one, for one point. The other steps take you on
+      -- from there; cooldownLeft = not ready, so no step for it now
+      local left = CR.CraftCooldown and CR.CraftCooldown(st.spell, true) or 0
+      out.crafts, out.to = 1, lo + 1
+      out.cooldownLeft = left > 0 and left or nil
+    elseif st.tool then
       -- a tool the next steps use (Philosopher's Stone): made once, whatever your skill - done
       -- when you have it (one in the bank still counts, so it isn't made twice)
       if max(CR.HaveCount(r.item), CR.GetItemCount(r.item, true) or 0) >= st.crafts * r.makes then return nil end
@@ -550,10 +557,31 @@ end
 -- order), scaled for partial progress, plus auto-fill for gaps in single-skill crafting routes.
 local function CollectSteps(route, rprof, profName, cur, goal, picks)
   local out, covered = {}, {}
+  -- Crafts with a cooldown that are ready give a point each; the steps beside them start after that.
+  local start, startFrom, waiting
   for i, st in ipairs(route.steps) do
-    if StepActive(route, st, picks) then
-      local e = ClipStep(route, rprof, st, i, profName, cur, goal)
+    if st.cooldown and StepActive(route, st, picks) then
+      local e = ClipStep(route, rprof, st, i, profName, cur, goal, start)
+      if e and e.cooldownLeft then
+        waiting = waiting or (cur >= st.from and e) or nil
+      elseif e then
+        table.insert(out, e)
+        table.insert(covered, { e.from, e.to })
+        start, startFrom = e.to, startFrom or st.from
+      end
+    end
+  end
+  for i, st in ipairs(route.steps) do
+    if not st.cooldown and StepActive(route, st, picks) then
+      local after = start and not st.tool and st.from >= startFrom
+      local e = ClipStep(route, rprof, st, i, profName, cur, goal, after and start or nil)
       if e then
+        if waiting and e.kind == "craft" and not st.tool then
+          -- say when the cooldown's up, on the craft to make meanwhile
+          e.note = string.format("%s is ready at %s%s", rprof.recipes[waiting.spell].name,
+            CR.CooldownReadyText(waiting.cooldownLeft), e.note and (". " .. e.note) or "")
+          waiting = nil
+        end
         table.insert(out, e)
         if not e.train then table.insert(covered, { e.from, e.to }) end
       end
@@ -685,9 +713,18 @@ local function ForkEvents(route, rprof, profName, cur, goal, picks)
           -- crafts: what this option has you make (shown as the option itself, in route order)
           local net, cost, unpriced, catch, crafts = {}, 0, false, {}, {}
           local unpricedN = 0
+          local start, startFrom   -- (as in CollectSteps: a ready cooldown craft's point)
+          for _, a in ipairs(mine) do
+            if a.st.cooldown and not a.e.cooldownLeft and OptionMatches(a.st.when[c.key], o.key) then
+              start, startFrom = a.e.to, a.st.from
+            end
+          end
           for _, a in ipairs(mine) do
             local st, e = a.st, a.e
-            if OptionMatches(st.when[c.key], o.key) then
+            if start and not st.cooldown and not st.tool and st.from >= startFrom then
+              e = ClipStep(route, rprof, st, a.i, profName, cur, goal, start)
+            end
+            if e and not e.cooldownLeft and OptionMatches(st.when[c.key], o.key) then
               if e.kind == "craft" then
                 local r = rprof.recipes[e.spell]
                 table.insert(crafts, { recipe = r, n = e.crafts, estimated = e.estimated })

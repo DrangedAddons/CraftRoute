@@ -1,5 +1,11 @@
 # CraftRoute changelog
 
+## 1.43.0
+- Alchemy 225-240 with a transmute picked: the transmute is one craft, shown only when it's off cooldown and you're at 225-240. The potions and elixirs take you the rest of the way, so you can carry on to 300 in one go. When the cooldown is up again the transmute comes back as the next step.
+- While it's on cooldown, the craft to make meanwhile says when the transmute is ready.
+- Materials, route cost and Buy Route follow: reagents for one transmute, plus the potions.
+- Any craft with a cooldown: Create All and the amount go to 1, and to 0 while it's on cooldown, with the time it's ready.
+
 ## 1.42.3
 - Alchemy: on the two transmute paths (225-240), making the Philosopher's Stone is now a craft step before the transmutes, with its recipe to learn first. Its Iron Bars, Black Vitriol, Purple Lotus and Firebloom are in the route's materials, its cost and Buy Route. It's done once you have the stone.
 - On the potions path the stone stays optional. Its card now has a Craft button and lists each reagent with your count. The Transmute: Arcanite card does the same if you still don't have a stone.

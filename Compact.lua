@@ -2750,6 +2750,8 @@ local function FillSchematic(info)
     else
       frame.status:SetText(string.format("Click the target or Enchant. %d possible now.", ready))
     end
+  elseif CR.CraftCooldown(recipe.spell) > 0 then
+    frame.status:SetText(CR.ColorText("On cooldown, ready at " .. CR.CooldownReadyText(CR.CraftCooldown(recipe.spell)) .. ".", "ffd100"))
   elseif ready <= 0 then
     frame.status:SetText(CR.ColorText("Not enough reagents in your bags."
       .. (CR.ReagentsElsewhere(recipe) and " Some are in your bank / mail / on alts." or ""), "ff6060"))

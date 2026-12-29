@@ -447,8 +447,18 @@ function CR.RecipeLearned(profName, recipe)
 end
 
 -- How many can be made from bags right now. While that profession's window is open,
--- numAvailable comes from the single live scan above.
+-- numAvailable comes from the single live scan above. A craft with a cooldown: one, or none
+-- while it's on cooldown, however many the reagents would make.
+local ReagentCrafts
 function CR.CraftsReady(profName, recipe)
+  local n = ReagentCrafts(profName, recipe)
+  if n > 0 and CR.HasCraftCooldown and CR.HasCraftCooldown(recipe.spell) then
+    return CR.CraftCooldown(recipe.spell) > 0 and 0 or 1
+  end
+  return n
+end
+
+ReagentCrafts = function(profName, recipe)
   if not recipe then return 0 end
   local info = CR.LiveRecipeInfo(profName, recipe.spell)
   if info and type(info.numAvailable) == "number" then return info.numAvailable end
